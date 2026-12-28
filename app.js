@@ -43,7 +43,7 @@
     const stageFireworks = new window.HolidayVisuals.FireworksEngine(
       document.getElementById("fireworks-canvas"),
       {
-        autoShow: true,
+        autoShow: false,
         transparentBg: false,
         onLaunch: () => audio.playFireworkLaunch(),
         onExplode: () => audio.playFireworkBurst()
@@ -873,12 +873,17 @@
       stageFireworks.launchSalvo(8);
     });
 
-    autoFireworksBtn.addEventListener("click", async () => {
-      await audio.unlockAudio();
-      stageFireworks.autoShow = !stageFireworks.autoShow;
+    function syncAutoFireworksButton() {
       autoFireworksBtn.classList.toggle("active", stageFireworks.autoShow);
       autoFireworksBtn.setAttribute("aria-pressed", String(stageFireworks.autoShow));
       autoFireworksBtn.textContent = stageFireworks.autoShow ? "✨ Auto Show: ON" : "✨ Auto Show: OFF";
+    }
+    syncAutoFireworksButton();
+
+    autoFireworksBtn.addEventListener("click", async () => {
+      await audio.unlockAudio();
+      stageFireworks.autoShow = !stageFireworks.autoShow;
+      syncAutoFireworksButton();
     });
 
     // 9. Keyboard & TV Remote Shortcuts
