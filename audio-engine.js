@@ -1,51 +1,7 @@
 (() => {
   "use strict";
 
-  const DEFAULT_TRACKS = [
-    {
-      id: "christmas-rap",
-      title: "Christmas Rap (Upbeat Remix)",
-      desc: "Kevin MacLeod (Incompetech) • Sleigh Bells & Beat Remix",
-      badge: "MP3 • Remix",
-      url: "https://commons.wikimedia.org/wiki/Special:FilePath/Christmas_Rap_(ISRC_USUAN1500080).mp3"
-    },
-    {
-      id: "jingle-bells",
-      title: "Jingle Bells",
-      desc: "Kevin MacLeod (Incompetech) • Studio Holiday Band",
-      badge: "MP3 • CC-BY",
-      url: "https://commons.wikimedia.org/wiki/Special:FilePath/Jingle_Bells_(ISRC_USUAN1100187).mp3"
-    },
-    {
-      id: "we-wish",
-      title: "We Wish You a Merry Christmas",
-      desc: "Kevin MacLeod (Incompetech) • Orchestral Arrangement",
-      badge: "MP3 • CC-BY",
-      url: "https://commons.wikimedia.org/wiki/Special:FilePath/We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3"
-    },
-    {
-      id: "silent-night",
-      title: "Silent Night",
-      desc: "Kevin MacLeod (Incompetech) • Warm Strings & Celesta",
-      badge: "MP3 • CC-BY",
-      url: "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/42/Silent_Night_%28Kevin_MacLeod%29_%28ISRC_USUAN1100075%29.oga/Silent_Night_%28Kevin_MacLeod%29_%28ISRC_USUAN1100075%29.oga.mp3"
-    },
-    {
-      id: "deck-the-halls",
-      title: "Deck the Halls",
-      desc: "Kevin MacLeod (Incompetech) • Festive Instrumental",
-      badge: "MP3 • CC-BY",
-      url: "https://commons.wikimedia.org/wiki/Special:FilePath/Deck_the_Halls_B_(ISRC_USUAN1100368).mp3"
-    },
-    {
-      id: "auld-lang-syne",
-      title: "Auld Lang Syne (New Year's Eve)",
-      desc: "Les Deux Love Orchestra • Live Band Recording",
-      badge: "OGG • CC-BY",
-      url: "https://commons.wikimedia.org/wiki/Special:FilePath/Auld_Lang_Syne_New_Year's_Eve.ogg",
-      fallbackUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Auld_Lang_Syne.ogg"
-    }
-  ];
+  const DEFAULT_TRACKS = [];
 
   const DELETED_STORAGE_KEY = "holiday_tv_deleted_tracks";
 
