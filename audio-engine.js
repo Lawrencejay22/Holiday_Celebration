@@ -157,6 +157,8 @@
       this.storageNotice = "";
       this.errorMessage = "";
       this.triedFallback = false;
+      this.mediaUnlocked = false;
+      this._priming = false;
       this.onChange = null;
       this.onProgress = null;
 
@@ -173,18 +175,21 @@
 
     bindAudioEvents() {
       this.audioEl.addEventListener("loadstart", () => {
+        if (this._priming) return;
         this.isLoading = true;
         this.errorMessage = "";
         this.emitChange();
       });
 
       this.audioEl.addEventListener("canplay", () => {
+        if (this._priming) return;
         this.isLoading = false;
         this.errorMessage = "";
         this.emitChange();
       });
 
       this.audioEl.addEventListener("playing", () => {
+        if (this._priming) return;
         this.isPlaying = true;
         this.isLoading = false;
         this.errorMessage = "";
@@ -192,6 +197,7 @@
       });
 
       this.audioEl.addEventListener("pause", () => {
+        if (this._priming) return;
         if (!this.audioEl.ended) {
           this.isPlaying = false;
           this.emitChange();
@@ -559,7 +565,23 @@
       const idx = this.tracks.findIndex((t) => t.id === id);
       if (idx !== -1) {
         this.selectTrack(idx, autoPlay);
+        return true;
       }
+      return false;
+    }
+
+    async playCountdownCelebrationMusic(preferAuld = true) {
+      if (!this.tracks.length) return false;
+      if (preferAuld && this.selectTrackById("auld-lang-syne", true)) {
+        return true;
+      }
+      this.isMuted = false;
+      const started = await this.play();
+      if (started) return true;
+
+      // Fallback if browser blocks unmuted autoplay: start muted so user sees it playing
+      this.isMuted = true;
+      return await this.play();
     }
 
     nextTrack(forcePlay = this.isPlaying) {
@@ -596,13 +618,36 @@
       return true;
     }
 
-    async unlockAudio() {
-      if (!this.ensureContext()) return false;
-      if (this.ctx.state === "suspended") {
-        await this.ctx.resume();
+    async unlockMediaElement() {
+      if (this.mediaUnlocked || this.isPlaying || !this.audioEl.paused || !this.audioEl.src) {
+        return;
       }
+      this._priming = true;
+      try {
+        this.audioEl.muted = true;
+        await this.audioEl.play();
+        this.audioEl.pause();
+        this.audioEl.currentTime = 0;
+        this.mediaUnlocked = true;
+      } catch {
+        // Ignore if not yet allowed
+      } finally {
+        this._priming = false;
+        this.syncMediaSettings();
+      }
+    }
+
+    async unlockAudio() {
+      let ctxOk = false;
+      if (this.ensureContext()) {
+        if (this.ctx.state === "suspended") {
+          await this.ctx.resume().catch(() => {});
+        }
+        ctxOk = true;
+      }
+      await this.unlockMediaElement();
       this.syncMediaSettings();
-      return true;
+      return ctxOk;
     }
 
     setFireworksSoundEnabled(enabled) {

@@ -473,9 +473,7 @@
       nyOverlay.classList.remove("hidden");
       celebrationFireworks.triggerCelebration(durationMs);
       stageFireworks.triggerCelebration(durationMs);
-      if (midnightAuldToggle.checked) {
-        audio.selectTrackById("auld-lang-syne", true);
-      }
+      audio.playCountdownCelebrationMusic(midnightAuldToggle.checked);
     }
 
     const BASE_TITLE = document.title;
