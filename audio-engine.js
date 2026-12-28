@@ -4,6 +4,78 @@
   const DEFAULT_TRACKS = [];
 
   const DELETED_STORAGE_KEY = "holiday_tv_deleted_tracks";
+  const LAST_TRACK_KEY = "holiday_tv_last_track_id";
+  const MUSIC_DB_NAME = "Holiday2027MusicDB";
+  const MUSIC_DB_VERSION = 1;
+  const MUSIC_STORE_NAME = "tracks";
+
+  function openMusicDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB not supported"));
+        return;
+      }
+      const req = window.indexedDB.open(MUSIC_DB_NAME, MUSIC_DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(MUSIC_STORE_NAME)) {
+          db.createObjectStore(MUSIC_STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("Failed to open IndexedDB"));
+    });
+  }
+
+  async function dbGetAllTracks() {
+    const db = await openMusicDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MUSIC_STORE_NAME, "readonly");
+      const store = tx.objectStore(MUSIC_STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const rows = Array.isArray(req.result) ? req.result : [];
+        rows.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+        resolve(rows);
+      };
+      req.onerror = () => reject(req.error);
+      tx.oncomplete = () => db.close();
+    });
+  }
+
+  async function dbSaveTrack(record) {
+    const db = await openMusicDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MUSIC_STORE_NAME, "readwrite");
+      const store = tx.objectStore(MUSIC_STORE_NAME);
+      store.put(record);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(true);
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error);
+      };
+    });
+  }
+
+  async function dbDeleteTrack(id) {
+    const db = await openMusicDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MUSIC_STORE_NAME, "readwrite");
+      const store = tx.objectStore(MUSIC_STORE_NAME);
+      store.delete(id);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(true);
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error);
+      };
+    });
+  }
 
   function loadDeletedTrackIds() {
     try {
@@ -147,7 +219,62 @@
         this.audioEl.src = track.url;
         this.audioEl.load();
       }
+      try {
+        if (track?.id) localStorage.setItem(LAST_TRACK_KEY, track.id);
+      } catch {
+        // Ignore storage errors
+      }
       this.emitProgress();
+    }
+
+    async initSavedTracks() {
+      try {
+        const rows = await dbGetAllTracks();
+        if (!rows.length) {
+          this.emitChange();
+          return 0;
+        }
+
+        const existingIds = new Set(this.tracks.map((t) => t.id));
+        let added = 0;
+
+        rows.forEach((row) => {
+          if (!row?.id || existingIds.has(row.id)) return;
+          let blob = null;
+          if (row.buffer instanceof ArrayBuffer) {
+            blob = new Blob([row.buffer], { type: row.mimeType || "audio/mpeg" });
+          } else if (row.file instanceof Blob) {
+            blob = row.file;
+          }
+          if (!blob) return;
+
+          this.tracks.push({
+            id: row.id,
+            title: row.title || "Saved Song",
+            desc: row.desc || "Saved on This Device (Persists on Refresh)",
+            badge: row.badge || "Saved MP3",
+            url: URL.createObjectURL(blob)
+          });
+          added += 1;
+        });
+
+        if (added > 0) {
+          let startIndex = 0;
+          try {
+            const lastId = localStorage.getItem(LAST_TRACK_KEY);
+            const found = lastId ? this.tracks.findIndex((t) => t.id === lastId) : -1;
+            if (found !== -1) startIndex = found;
+          } catch {
+            // Ignore storage errors
+          }
+          this.loadTrackSource(startIndex);
+          this.emitChange();
+        }
+        return added;
+      } catch {
+        this.emitChange();
+        return 0;
+      }
     }
 
     removeTrack(index) {
@@ -156,12 +283,21 @@
       const [removed] = this.tracks.splice(index, 1);
       if (removed?.url && removed.url.startsWith("blob:")) {
         URL.revokeObjectURL(removed.url);
-      } else if (removed?.id) {
-        this.deletedIds.add(removed.id);
-        saveDeletedTrackIds(this.deletedIds);
+      }
+      if (removed?.id) {
+        dbDeleteTrack(removed.id).catch(() => {});
+        if (DEFAULT_TRACKS.some((d) => d.id === removed.id)) {
+          this.deletedIds.add(removed.id);
+          saveDeletedTrackIds(this.deletedIds);
+        }
       }
 
       if (!this.tracks.length) {
+        try {
+          localStorage.removeItem(LAST_TRACK_KEY);
+        } catch {
+          // Ignore storage errors
+        }
         this.loadTrackSource(0);
         this.emitChange();
         return true;
@@ -186,23 +322,47 @@
       return true;
     }
 
-    addLocalFiles(fileList) {
+    async addLocalFiles(fileList) {
       const files = Array.from(fileList || []).filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(f.name));
       if (!files.length) return 0;
 
       const firstNewIndex = this.tracks.length;
-      files.forEach((file) => {
+      const baseTime = Date.now();
+      const pendingSaves = [];
+
+      files.forEach((file, idx) => {
         const cleanTitle = file.name.replace(/\.[^.]+$/, "");
+        const id = `local-${baseTime}-${idx}-${Math.random().toString(36).slice(2, 7)}`;
+        const desc = "Saved on This Device (Persists on Refresh)";
+        const badge = "Saved MP3";
+
         this.tracks.push({
-          id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          id,
           title: cleanTitle,
-          desc: "Local Audio File (From Your Device)",
-          badge: "Local MP3",
+          desc,
+          badge,
           url: URL.createObjectURL(file)
         });
+
+        pendingSaves.push(
+          file.arrayBuffer()
+            .then((buffer) =>
+              dbSaveTrack({
+                id,
+                title: cleanTitle,
+                desc,
+                badge,
+                addedAt: baseTime + idx,
+                mimeType: file.type || "audio/mpeg",
+                buffer
+              })
+            )
+            .catch(() => {})
+        );
       });
 
       this.selectTrack(firstNewIndex, true);
+      await Promise.all(pendingSaves);
       return files.length;
     }
 

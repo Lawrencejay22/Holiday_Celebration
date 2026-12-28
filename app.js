@@ -304,8 +304,10 @@
 
       if (state.errorMessage) {
         audioStatusPill.textContent = state.errorMessage;
+      } else if (!audio.getTracks().length) {
+        audioStatusPill.textContent = "Playlist is empty";
       } else if (state.isLoading && state.isPlaying) {
-        audioStatusPill.textContent = "Loading audio stream…";
+        audioStatusPill.textContent = "Loading audio…";
       } else if (!state.isPlaying) {
         audioStatusPill.textContent = state.isMuted
           ? "Paused (Muted by default for browser autoplay rules)"
@@ -313,7 +315,7 @@
       } else if (state.isMuted) {
         audioStatusPill.textContent = "Playing silently (Muted — click Unmute)";
       } else {
-        audioStatusPill.textContent = "Now Playing Studio Audio";
+        audioStatusPill.textContent = "Now Playing";
       }
 
       volumeSlider.value = String(Math.round(state.volume * 100));
@@ -323,6 +325,7 @@
     }
 
     audio.onChange = syncAudioUI;
+    audio.initSavedTracks();
     audio.onProgress = ({ currentTime, duration }) => {
       timeElapsed.textContent = formatDuration(currentTime);
       timeDuration.textContent = formatDuration(duration);
@@ -402,8 +405,9 @@
     uploadAudioBtn.addEventListener("click", () => {
       customAudioInput.click();
     });
-    customAudioInput.addEventListener("change", (e) => {
-      audio.addLocalFiles(e.target.files);
+    customAudioInput.addEventListener("change", async (e) => {
+      const files = e.target.files;
+      await audio.addLocalFiles(files);
       customAudioInput.value = "";
     });
 
