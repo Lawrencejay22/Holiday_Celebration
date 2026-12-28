@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Christmas and New Year celebration hub with animated lights, snow, fireworks, countdown timer, original festive music player, and official TV Patrol live news." />
+  <meta name="theme-color" content="#09131c" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Christmas &amp; New Year Celebration | Festive TV &amp; Web Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Global Ambient Snowfall Layer -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <!-- Optional Fullscreen Midnight Celebration Fireworks Overlay -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Animated Christmas Lights Garland -->
+  <header class="top-garland" aria-label="Festive controls and Christmas lights">
+    <div id="christmas-lights" class="lights-strand" aria-hidden="true"></div>
+
+    <nav class="top-bar container" aria-label="Primary controls and navigation">
+      <a href="#hero" class="brand">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-text">Holiday <span class="gold-text">Celebration</span></span>
+      </a>
+
+      <div class="nav-links" role="navigation" aria-label="Page sections">
+        <a href="#hero">Countdown</a>
+        <a href="#greetings">Greetings</a>
+        <a href="#calendar-section">Calendar</a>
+        <a href="#music-player">Music</a>
+        <a href="#fireworks-section">Fireworks</a>
+      </div>
+
+      <div class="top-actions">
+        <button id="top-mute-btn" class="btn btn-pill btn-mute" type="button" aria-pressed="true" title="Mute or unmute background music (Shortcut: M)">
+          <span class="icon" id="top-mute-icon" aria-hidden="true">🔇</span>
+          <span id="top-mute-label">Unmute Music</span>
+        </button>
+
+        <button id="lights-mode-btn" class="btn btn-pill btn-ghost" type="button" title="Cycle Christmas lights pattern">
+          <span aria-hidden="true">💡</span>
+          <span id="lights-mode-label">Twinkle</span>
+        </button>
+
+        <button id="snow-toggle-btn" class="btn btn-pill btn-ghost" type="button" aria-pressed="true" title="Toggle falling snow">
+          <span aria-hidden="true">❄️</span>
+          <span>Snow</span>
+        </button>
+
+        <button id="tv-fullscreen-btn" class="btn btn-pill btn-gold" type="button" title="Toggle TV Fullscreen Mode (Shortcut: F)">
+          <span aria-hidden="true">📺</span>
+          <span id="fullscreen-label">TV Fullscreen</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Hero Section with Countdown -->
+    <section id="hero" class="hero-section container">
+      <div class="hero-backdrop-glow" aria-hidden="true"></div>
+
+      <div class="hero-badges">
+        <span class="pill-badge badge-crimson" id="season-badge">🎄 Merry Christmas &amp; Happy New Year</span>
+        <span class="pill-badge badge-glass" id="live-clock-badge">Loading local time…</span>
+      </div>
+
+      <h1 class="hero-title">
+        Celebrate the <span class="gold-shimmer">Holiday Season</span>
+        <span class="hero-subtitle-line" id="hero-target-heading">Countdown to New Year <span id="target-year-display">2027</span></span>
+      </h1>
+
+      <p class="hero-lead">
+        Warm lights, gentle snow, original festive chimes, fireworks with sound, and quick access to TV Patrol on YouTube — built for big-screen TVs, desktops, and phones.
+      </p>
+
+      <!-- Countdown Grid -->
+      <div class="countdown-card glass-panel" id="countdown-card" role="timer" aria-live="polite" aria-label="New Year countdown timer">
+        <div class="countdown-header">
+          <span id="countdown-caption" class="countdown-caption">Time Remaining Until January 1, <span id="caption-year">2027</span></span>
+          <div class="countdown-header-actions">
+            <div class="tz-toggle" role="group" aria-label="Timezone selection">
+              <button type="button" class="tz-btn active" data-tz="local" id="tz-local-btn">Device Time</button>
+              <button type="button" class="tz-btn" data-tz="pht" id="tz-pht-btn">Manila (PHT)</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-gold" id="float-countdown-btn" title="Open an always-on-top mini countdown window that stays visible over YouTube">
+              <span aria-hidden="true">📌</span>
+              <span>Float Over YouTube</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-glass" id="minimize-countdown-btn" title="Minimize countdown on this page">
+              <span aria-hidden="true">🗕</span>
+              <span>Minimize</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="countdown-body">
+          <div class="countdown-grid" id="countdown-grid">
+            <div class="time-box">
+              <span class="time-value" id="cd-days">00</span>
+              <span class="time-label">Days</span>
+            </div>
+            <div class="time-sep" aria-hidden="true">:</div>
+            <div class="time-box">
+              <span class="time-value" id="cd-hours">00</span>
+              <span class="time-label">Hours</span>
+            </div>
+            <div class="time-sep" aria-hidden="true">:</div>
+            <div class="time-box">
+              <span class="time-value" id="cd-minutes">00</span>
+              <span class="time-label">Minutes</span>
+            </div>
+            <div class="time-sep" aria-hidden="true">:</div>
+            <div class="time-box time-box-seconds">
+              <span class="time-value" id="cd-seconds">00</span>
+              <span class="time-label">Seconds</span>
+            </div>
+          </div>
+
+          <div id="midnight-banner" class="midnight-banner hidden" role="status">
+            🎆 HAPPY NEW YEAR <span id="celebration-year">2027</span>! Wishing you peace, joy, and abundance! 🥂
+          </div>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-gold btn-lg" id="hero-play-music-btn">
+              <span aria-hidden="true">🎵</span>
+              <span id="hero-play-label">Start Festive Music</span>
+            </button>
+            <button type="button" class="btn btn-crimson btn-lg" id="preview-celebration-btn">
+              <span aria-hidden="true">🎆</span>
+              <span id="preview-celebration-label">HAPPY NEW YEAR 2027</span>
+            </button>
+            <button type="button" class="btn btn-glass btn-lg" id="test-countdown-btn" title="Run a 5-second countdown to test automatic midnight celebration on your TV">
+              <span aria-hidden="true">⏱️</span>
+              <span>Test 5s Countdown</span>
+            </button>
+            <a href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-lg" id="hero-tv-patrol-link">
+              <span aria-hidden="true">📺</span>
+              <span>TV Patrol on YouTube ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Christmas & New Year Greeting Card Section -->
+    <section id="greetings" class="section container">
+      <div class="section-heading">
+        <span class="section-kicker">Season's Greetings</span>
+        <h2>Warm Wishes for Home &amp; Family</h2>
+      </div>
+
+      <div class="greetings-grid">
+        <article class="greeting-card card-christmas glass-panel">
+          <div class="card-ornament" aria-hidden="true">🎄</div>
+          <span class="card-tag">December 25</span>
+          <h3>Merry Christmas</h3>
+          <p class="greeting-message">
+            May your home be filled with the warmth of candlelight, laughter around the table, timeless carols, and moments of gratitude with everyone you love.
+          </p>
+          <p class="greeting-filipino">Maligayang Pasko sa inyong lahat!</p>
+        </article>
+
+        <article class="greeting-card card-newyear glass-panel">
+          <div class="card-ornament" aria-hidden="true">🥂</div>
+          <span class="card-tag">January 1</span>
+          <h3>Happy New Year</h3>
+          <p class="greeting-message">
+            As the midnight sky lights up, here is to fresh beginnings, good health, shared prosperity, and bright adventures in the year ahead.
+          </p>
+          <p class="greeting-filipino">Manigong Bagong Taon!</p>
+        </article>
+      </div>
+
+      <!-- Custom Family Greeting Banner for TV Display -->
+      <div class="family-banner glass-panel">
+        <div class="family-banner-display">
+          <span class="family-label">Displayed Greeting Signature</span>
+          <p id="family-signature-text" class="family-signature">From Our Home to Yours — Happy Holidays!</p>
+        </div>
+        <form id="family-form" class="family-form">
+          <label for="family-name-input" class="sr-only">Customize greeting signature for your TV</label>
+          <input
+            id="family-name-input"
+            type="text"
+            maxlength="70"
+            placeholder="e.g., Warm wishes from the Santos Family"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-gold">Update TV Card</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Interactive Holiday Calendar -->
+    <section id="calendar-section" class="section container">
+      <div class="section-heading">
+        <span class="section-kicker">December &amp; New Year</span>
+        <h2>Holiday Calendar</h2>
+        <p class="section-sub">Browse the month, plan celebrations, and mark special holiday dates.</p>
+      </div>
+
+      <div class="calendar-shell glass-panel">
+        <div class="calendar-toolbar">
+          <button type="button" class="btn btn-glass btn-icon" id="calendar-prev" aria-label="Previous month">‹</button>
+          <h3 id="calendar-month-title">December 2026</h3>
+          <button type="button" class="btn btn-glass btn-icon" id="calendar-next" aria-label="Next month">›</button>
+          <button type="button" class="btn btn-gold" id="calendar-today">Today</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid" aria-label="Monthly calendar"></div>
+        <div class="calendar-events">
+          <span class="calendar-event"><i class="event-dot christmas-dot"></i> Christmas</span>
+          <span class="calendar-event"><i class="event-dot newyear-dot"></i> New Year</span>
+          <span class="calendar-event"><i class="event-dot today-dot"></i> Today</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Festive Music Player Section -->
+    <section id="music-player" class="section container">
+      <div class="section-heading">
+        <span class="section-kicker">Real Holiday &amp; Remix Recordings</span>
+        <h2>Festive Holiday Music Player</h2>
+        <p class="section-sub">
+          Play real instrumental &amp; remix Christmas recordings (CC-BY / Wikimedia Commons), add your own MP3s from your device, or remove songs from the playlist.
+        </p>
+      </div>
+
+      <div id="local-music-panel" class="music-shell glass-panel">
+        <div class="music-left">
+          <div class="album-art" id="album-art" aria-hidden="true">
+            <div class="vinyl-disc" id="vinyl-disc">
+              <span class="vinyl-center">🎶</span>
+            </div>
+          </div>
+
+          <div class="track-meta">
+            <span class="track-status" id="audio-status-pill">Paused (Muted by default for browser autoplay rules)</span>
+            <h3 id="current-track-title">Jingle Bells</h3>
+            <p id="current-track-desc">Kevin MacLeod (Incompetech) • Studio Holiday Band</p>
+          </div>
+        </div>
+
+        <div class="music-center">
+          <canvas id="visualizer-canvas" width="420" height="84" aria-label="Music audio visualizer"></canvas>
+
+          <div class="progress-row">
+            <span class="time-stamp" id="time-elapsed">0:00</span>
+            <input id="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Song progress" />
+            <span class="time-stamp" id="time-duration">0:00</span>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" class="btn btn-glass btn-icon" id="prev-track-btn" title="Previous track" aria-label="Previous track">⏮</button>
+            <button type="button" class="btn btn-gold btn-play-main" id="play-pause-btn" title="Play or pause music (Shortcut: Space)">
+              <span id="play-pause-icon" aria-hidden="true">▶</span>
+              <span id="play-pause-label">Play Music</span>
+            </button>
+            <button type="button" class="btn btn-glass btn-icon" id="next-track-btn" title="Next track" aria-label="Next track">⏭</button>
+            <button type="button" class="btn btn-glass" id="player-mute-btn" aria-pressed="true" title="Mute or unmute (Shortcut: M)">
+              <span id="player-mute-icon" aria-hidden="true">🔇</span>
+              <span id="player-mute-label">Muted</span>
+            </button>
+          </div>
+
+          <div class="volume-row">
+            <label for="volume-slider" class="volume-label">Volume <span id="volume-percent">70%</span></label>
+            <input id="volume-slider" type="range" min="0" max="100" value="70" aria-label="Music volume" />
+          </div>
+        </div>
+
+        <div class="music-right">
+          <div class="playlist-header">
+            <span>Holiday Playlist</span>
+            <div class="playlist-actions">
+              <button type="button" class="btn btn-sm btn-glass" id="upload-audio-btn" title="Add MP3/WAV/M4A files from your device">
+                📂 Add Own MP3s
+              </button>
+              <button type="button" class="btn btn-sm btn-glass hidden" id="restore-playlist-btn" title="Restore default holiday songs">
+                ↺ Restore
+              </button>
+              <input type="file" id="custom-audio-input" accept="audio/*" multiple class="sr-only" />
+            </div>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="midnight-auld-toggle" checked />
+            <span>Play Auld Lang Syne at Midnight</span>
+          </label>
+          <ul class="track-list" id="track-list" role="listbox" aria-label="Holiday music tracks"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. New Year Fireworks Animation Section -->
+    <section id="fireworks-section" class="section container">
+      <div class="section-heading">
+        <span class="section-kicker">Interactive Sky Show With Sound</span>
+        <h2>HAPPY NEW YEAR <span class="gold-text">2027</span> Fireworks</h2>
+        <p class="section-sub">
+          Click or tap anywhere on the night sky below to launch fireworks with boom &amp; crackle audio, or launch the full 2027 celebration.
+        </p>
+      </div>
+
+      <div class="fireworks-stage glass-panel">
+        <div class="fireworks-controls">
+          <button type="button" class="btn btn-gold" id="launch-burst-btn">🎆 Launch Finale Salvo</button>
+          <button type="button" class="btn btn-glass active" id="fireworks-sound-btn" aria-pressed="true">🔊 Firework Sound: ON</button>
+          <button type="button" class="btn btn-glass active" id="auto-fireworks-btn" aria-pressed="true">✨ Auto Show: ON</button>
+          <button type="button" class="btn btn-crimson" id="fullscreen-fireworks-btn">🎉 HAPPY NEW YEAR 2027 Show</button>
+        </div>
+
+        <div class="fireworks-canvas-wrap">
+          <canvas id="fireworks-canvas" aria-label="Interactive New Year fireworks display"></canvas>
+          <div class="skyline-silhouette" aria-hidden="true"></div>
+          <div class="fireworks-overlay-hint">Tap / Click the sky to launch fireworks with sound</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimized Floating Countdown Dock (for watching TV Patrol on YouTube alongside countdown) -->
+  <aside id="mini-countdown-dock" class="mini-countdown-dock glass-panel hidden" aria-label="Minimized New Year countdown">
+    <div class="mini-cd-left">
+      <span class="mini-cd-title">🎆 NY <span id="mini-target-year">2027</span></span>
+      <span class="mini-cd-timer" id="mini-cd-readout">00d : 00h : 00m : 00s</span>
+    </div>
+    <div class="mini-cd-actions">
+      <button type="button" class="btn btn-glass btn-sm" id="mini-float-btn" title="Pop out always-on-top countdown over YouTube">
+        📌 Float Over YouTube
+      </button>
+      <a class="btn btn-crimson btn-sm" id="mini-tv-patrol-link" href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">
+        📺 TV Patrol on YouTube ↗
+      </a>
+      <button type="button" class="btn btn-gold btn-sm" id="expand-countdown-btn" title="Restore full countdown">
+        ⬆ Expand
+      </button>
+    </div>
+  </aside>
+
+  <!-- Fullscreen HAPPY NEW YEAR 2027 Celebration Overlay -->
+  <div id="new-year-2027-overlay" class="ny-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ny-overlay-title">
+    <div class="ny-overlay-card glass-panel">
+      <span class="ny-overlay-kicker">🥂 Welcome the New Year 🥂</span>
+      <h2 id="ny-overlay-title" class="ny-overlay-heading">
+        HAPPY NEW YEAR
+        <span class="ny-overlay-year gold-shimmer" id="ny-overlay-year">2027</span>
+      </h2>
+      <p class="ny-overlay-sub">
+        Wishing your home peace, health, laughter, and bright new beginnings!
+      </p>
+      <div class="ny-overlay-actions">
+        <button type="button" class="btn btn-gold btn-lg" id="ny-more-fireworks-btn">🎆 Launch More Fireworks</button>
+        <button type="button" class="btn btn-glass btn-lg" id="ny-close-overlay-btn">✕ Close Banner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Footer with Source & Copyright Information -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>Holiday Celebration Hub</h4>
+        <p>
+          Designed for big-screen TVs, desktops, and mobile phones. Shortcuts: <kbd>M</kbd> Mute/Unmute Music, <kbd>Space</kbd> Play/Pause Music, <kbd>F</kbd> Fullscreen TV Mode.
+        </p>
+      </div>
+      <div>
+        <h4>Music &amp; Audio Credits</h4>
+        <p>
+          Royalty-free studio recordings via Wikimedia Commons: <em>Christmas Rap</em>, <em>Jingle Bells</em>, <em>We Wish You a Merry Christmas</em>, <em>Silent Night</em>, and <em>Deck the Halls</em> by <a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">Kevin MacLeod</a> (CC BY 3.0); <em>Auld Lang Syne (New Year's Eve)</em> by Les Deux Love Orchestra (CC BY). Firework SFX are synthesized via Web Audio.
+        </p>
+      </div>
+      <div>
+        <h4>TV Patrol on YouTube</h4>
+        <p>
+          Watch official ABS-CBN News &amp; TV Patrol broadcasts directly on YouTube via <a href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">@abscbnnews/live ↗</a>, <a href="https://news.abs-cbn.com" target="_blank" rel="noopener noreferrer">news.abs-cbn.com</a>, or <a href="https://www.iwant.ph" target="_blank" rel="noopener noreferrer">iwant.ph</a>.
+        </p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="footer-year">2026</span> Christmas &amp; New Year Celebration Website. Built with plain HTML, CSS &amp; JavaScript.</span>
+    </div>
+  </footer>
+
+  <script src="audio-engine.js"></script>
+  <script src="visuals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

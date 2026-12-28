@@ -1,0 +1,909 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEYS = {
+    familySignature: "holiday_tv_family_signature",
+    tzMode: "holiday_tv_tz_mode"
+  };
+
+  function pad2(num) {
+    return String(Math.max(0, Math.floor(num))).padStart(2, "0");
+  }
+
+  function formatDuration(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return "0:00";
+    const mins = Math.floor(sec / 60);
+    const secs = Math.floor(sec % 60);
+    return `${mins}:${pad2(secs)}`;
+  }
+
+  function getManilaParts(nowMs = Date.now()) {
+    const phtDate = new Date(nowMs + 8 * 3600 * 1000);
+    return {
+      year: phtDate.getUTCFullYear(),
+      month: phtDate.getUTCMonth(),
+      date: phtDate.getUTCDate(),
+      day: phtDate.getUTCDay(),
+      hours: phtDate.getUTCHours(),
+      minutes: phtDate.getUTCMinutes(),
+      seconds: phtDate.getUTCSeconds()
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // 1. Initialize Audio Engine & Visuals
+    const audio = new window.FestiveAudioEngine();
+
+    const lights = new window.HolidayVisuals.ChristmasLightsController(
+      document.getElementById("christmas-lights")
+    );
+    const snow = new window.HolidayVisuals.SnowEngine(
+      document.getElementById("snow-canvas")
+    );
+    const stageFireworks = new window.HolidayVisuals.FireworksEngine(
+      document.getElementById("fireworks-canvas"),
+      {
+        autoShow: true,
+        transparentBg: false,
+        onLaunch: () => audio.playFireworkLaunch(),
+        onExplode: () => audio.playFireworkBurst()
+      }
+    );
+    const celebrationFireworks = new window.HolidayVisuals.FireworksEngine(
+      document.getElementById("celebration-canvas"),
+      {
+        autoShow: false,
+        transparentBg: true,
+        onLaunch: () => audio.playFireworkLaunch(),
+        onExplode: () => audio.playFireworkBurst()
+      }
+    );
+
+    // DOM References
+    const topMuteBtn = document.getElementById("top-mute-btn");
+    const topMuteIcon = document.getElementById("top-mute-icon");
+    const topMuteLabel = document.getElementById("top-mute-label");
+    const lightsModeBtn = document.getElementById("lights-mode-btn");
+    const lightsModeLabel = document.getElementById("lights-mode-label");
+    const snowToggleBtn = document.getElementById("snow-toggle-btn");
+    const tvFullscreenBtn = document.getElementById("tv-fullscreen-btn");
+    const fullscreenLabel = document.getElementById("fullscreen-label");
+
+    const liveClockBadge = document.getElementById("live-clock-badge");
+    const seasonBadge = document.getElementById("season-badge");
+    const targetYearDisplay = document.getElementById("target-year-display");
+    const captionYear = document.getElementById("caption-year");
+    const celebrationYear = document.getElementById("celebration-year");
+    const countdownCaption = document.getElementById("countdown-caption");
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMinutes = document.getElementById("cd-minutes");
+    const cdSeconds = document.getElementById("cd-seconds");
+    const midnightBanner = document.getElementById("midnight-banner");
+    const tzButtons = document.querySelectorAll(".tz-btn");
+
+    const countdownCard = document.getElementById("countdown-card");
+    const countdownBody = document.getElementById("countdown-body");
+    const floatCountdownBtn = document.getElementById("float-countdown-btn");
+    const minimizeCountdownBtn = document.getElementById("minimize-countdown-btn");
+    const miniCountdownDock = document.getElementById("mini-countdown-dock");
+    const miniTargetYear = document.getElementById("mini-target-year");
+    const miniCdReadout = document.getElementById("mini-cd-readout");
+    const miniFloatBtn = document.getElementById("mini-float-btn");
+    const miniTvPatrolLink = document.getElementById("mini-tv-patrol-link");
+    const heroTvPatrolLink = document.getElementById("hero-tv-patrol-link");
+    const expandCountdownBtn = document.getElementById("expand-countdown-btn");
+
+    const nyOverlay = document.getElementById("new-year-2027-overlay");
+    const nyOverlayYear = document.getElementById("ny-overlay-year");
+    const nyMoreFireworksBtn = document.getElementById("ny-more-fireworks-btn");
+    const nyCloseOverlayBtn = document.getElementById("ny-close-overlay-btn");
+
+    const heroPlayMusicBtn = document.getElementById("hero-play-music-btn");
+    const heroPlayLabel = document.getElementById("hero-play-label");
+    const previewCelebrationBtn = document.getElementById("preview-celebration-btn");
+    const testCountdownBtn = document.getElementById("test-countdown-btn");
+
+    const familySignatureText = document.getElementById("family-signature-text");
+    const familyForm = document.getElementById("family-form");
+    const familyNameInput = document.getElementById("family-name-input");
+
+    const vinylDisc = document.getElementById("vinyl-disc");
+    const audioStatusPill = document.getElementById("audio-status-pill");
+    const currentTrackTitle = document.getElementById("current-track-title");
+    const currentTrackDesc = document.getElementById("current-track-desc");
+    const playPauseBtn = document.getElementById("play-pause-btn");
+    const playPauseIcon = document.getElementById("play-pause-icon");
+    const playPauseLabel = document.getElementById("play-pause-label");
+    const prevTrackBtn = document.getElementById("prev-track-btn");
+    const nextTrackBtn = document.getElementById("next-track-btn");
+    const playerMuteBtn = document.getElementById("player-mute-btn");
+    const playerMuteIcon = document.getElementById("player-mute-icon");
+    const playerMuteLabel = document.getElementById("player-mute-label");
+    const volumeSlider = document.getElementById("volume-slider");
+    const volumePercent = document.getElementById("volume-percent");
+    const trackListEl = document.getElementById("track-list");
+    const uploadAudioBtn = document.getElementById("upload-audio-btn");
+    const restorePlaylistBtn = document.getElementById("restore-playlist-btn");
+    const customAudioInput = document.getElementById("custom-audio-input");
+    const seekSlider = document.getElementById("seek-slider");
+    const timeElapsed = document.getElementById("time-elapsed");
+    const timeDuration = document.getElementById("time-duration");
+    const midnightAuldToggle = document.getElementById("midnight-auld-toggle");
+    const visualizerCanvas = document.getElementById("visualizer-canvas");
+    const visCtx = visualizerCanvas.getContext("2d");
+
+    const fireworksCanvas = document.getElementById("fireworks-canvas");
+    const launchBurstBtn = document.getElementById("launch-burst-btn");
+    const fireworksSoundBtn = document.getElementById("fireworks-sound-btn");
+    const autoFireworksBtn = document.getElementById("auto-fireworks-btn");
+    const fullscreenFireworksBtn = document.getElementById("fullscreen-fireworks-btn");
+    const footerYear = document.getElementById("footer-year");
+
+    // Holiday calendar
+    const calendarGrid = document.getElementById("calendar-grid");
+    const calendarMonthTitle = document.getElementById("calendar-month-title");
+    const calendarPrev = document.getElementById("calendar-prev");
+    const calendarNext = document.getElementById("calendar-next");
+    const calendarToday = document.getElementById("calendar-today");
+    let calendarDate = new Date();
+
+    function renderCalendar() {
+      if (!calendarGrid) return;
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const today = new Date();
+      const firstDay = new Date(year, month, 1);
+      const gridStart = new Date(year, month, 1 - firstDay.getDay());
+
+      calendarMonthTitle.textContent = calendarDate.toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric"
+      });
+      calendarGrid.innerHTML = "";
+
+      for (let i = 0; i < 42; i++) {
+        const date = new Date(gridStart);
+        date.setDate(gridStart.getDate() + i);
+        const day = document.createElement("div");
+        day.className = "calendar-day";
+
+        if (date.getMonth() !== month) day.classList.add("other-month");
+        if (date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth() && date.getDate() === today.getDate()) {
+          day.classList.add("today");
+        }
+        if (date.getMonth() === 11 && date.getDate() === 25) {
+          day.classList.add("christmas");
+        }
+        if (date.getMonth() === 0 && date.getDate() === 1) {
+          day.classList.add("new-year");
+        }
+
+        const number = document.createElement("span");
+        number.className = "day-number";
+        number.textContent = String(date.getDate());
+        day.appendChild(number);
+
+        if (date.getMonth() === 11 && date.getDate() === 25) {
+          const event = document.createElement("span");
+          event.className = "day-event";
+          event.textContent = "Christmas";
+          day.appendChild(event);
+        }
+        if (date.getMonth() === 0 && date.getDate() === 1) {
+          const event = document.createElement("span");
+          event.className = "day-event";
+          event.textContent = "New Year";
+          day.appendChild(event);
+        }
+
+        day.setAttribute("aria-label", date.toLocaleDateString(undefined, { dateStyle: "full" }));
+        calendarGrid.appendChild(day);
+      }
+    }
+
+    calendarPrev?.addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    calendarNext?.addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    calendarToday?.addEventListener("click", () => {
+      calendarDate = new Date();
+      renderCalendar();
+    });
+    renderCalendar();
+
+    // 3. Playlist Rendering & Audio State Sync
+    function renderTrackList() {
+      const tracks = audio.getTracks();
+      trackListEl.innerHTML = "";
+      restorePlaylistBtn?.classList.toggle("hidden", tracks.length >= 5);
+
+      if (!tracks.length) {
+        const emptyLi = document.createElement("li");
+        emptyLi.className = "track-empty";
+        emptyLi.textContent = "No songs in your playlist. Click Add Own MP3s or Restore.";
+        trackListEl.appendChild(emptyLi);
+        return;
+      }
+
+      tracks.forEach((track, idx) => {
+        const li = document.createElement("li");
+        li.className = "track-row";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "track-item" + (idx === audio.trackIndex ? " active" : "");
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", idx === audio.trackIndex ? "true" : "false");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = `${idx + 1}. ${track.title}`;
+
+        const badgeSpan = document.createElement("span");
+        badgeSpan.className = "track-badge";
+        badgeSpan.textContent = track.badge;
+
+        btn.appendChild(titleSpan);
+        btn.appendChild(badgeSpan);
+        btn.addEventListener("click", () => {
+          audio.selectTrack(idx, true);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "track-delete-btn";
+        delBtn.setAttribute("aria-label", `Delete ${track.title} from playlist`);
+        delBtn.title = `Remove "${track.title}"`;
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          audio.removeTrack(idx);
+        });
+
+        li.appendChild(btn);
+        li.appendChild(delBtn);
+        trackListEl.appendChild(li);
+      });
+    }
+
+    function syncAudioUI(state) {
+      const playingAudibly = state.isPlaying && !state.isMuted;
+
+      // Top Mute Button
+      topMuteBtn.setAttribute("aria-pressed", String(state.isMuted));
+      topMuteBtn.classList.toggle("is-muted", state.isMuted);
+      topMuteBtn.classList.toggle("is-unmuted", !state.isMuted);
+      topMuteIcon.textContent = state.isMuted ? "🔇" : "🔊";
+      topMuteLabel.textContent = state.isMuted ? "Unmute Music" : "Mute Music";
+
+      // Hero Play Button
+      heroPlayLabel.textContent = playingAudibly ? "Pause Festive Music" : "Start Festive Music";
+
+      // Player Controls
+      playPauseIcon.textContent = state.isPlaying ? "⏸" : "▶";
+      playPauseLabel.textContent = state.isPlaying ? "Pause" : "Play Music";
+
+      playerMuteBtn.setAttribute("aria-pressed", String(state.isMuted));
+      playerMuteIcon.textContent = state.isMuted ? "🔇" : "🔊";
+      playerMuteLabel.textContent = state.isMuted ? "Muted" : "Sound On";
+
+      vinylDisc.classList.toggle("spinning", playingAudibly);
+      currentTrackTitle.textContent = state.track.title;
+      currentTrackDesc.textContent = state.track.desc;
+
+      if (state.errorMessage) {
+        audioStatusPill.textContent = state.errorMessage;
+      } else if (state.isLoading && state.isPlaying) {
+        audioStatusPill.textContent = "Loading audio stream…";
+      } else if (!state.isPlaying) {
+        audioStatusPill.textContent = state.isMuted
+          ? "Paused (Muted by default for browser autoplay rules)"
+          : "Paused";
+      } else if (state.isMuted) {
+        audioStatusPill.textContent = "Playing silently (Muted — click Unmute)";
+      } else {
+        audioStatusPill.textContent = "Now Playing Studio Audio";
+      }
+
+      volumeSlider.value = String(Math.round(state.volume * 100));
+      volumePercent.textContent = `${Math.round(state.volume * 100)}%`;
+
+      renderTrackList();
+    }
+
+    audio.onChange = syncAudioUI;
+    audio.onProgress = ({ currentTime, duration }) => {
+      timeElapsed.textContent = formatDuration(currentTime);
+      timeDuration.textContent = formatDuration(duration);
+      if (duration > 0) {
+        seekSlider.value = String(Math.round((currentTime / duration) * 1000));
+      } else {
+        seekSlider.value = "0";
+      }
+    };
+
+    syncAudioUI({
+      isPlaying: audio.isPlaying,
+      isMuted: audio.isMuted,
+      isLoading: audio.isLoading,
+      errorMessage: audio.errorMessage,
+      volume: audio.volume,
+      trackIndex: audio.trackIndex,
+      track: audio.getCurrentTrack()
+    });
+
+    // Audio Visualizer Loop
+    let visPhase = 0;
+    function drawVisualizer() {
+      const w = visualizerCanvas.width;
+      const h = visualizerCanvas.height;
+      visCtx.clearRect(0, 0, w, h);
+
+      const bars = 24;
+      const barWidth = (w - 24) / bars;
+      visPhase += 0.08;
+
+      for (let i = 0; i < bars; i++) {
+        let ratio = 0.08;
+        if (audio.isPlaying && !audio.isMuted) {
+          const waveA = Math.abs(Math.sin(visPhase + i * 0.38));
+          const waveB = Math.abs(Math.cos(visPhase * 0.65 - i * 0.22));
+          ratio = 0.16 + 0.62 * (waveA * 0.65 + waveB * 0.35);
+        }
+
+        const barHeight = Math.max(6, ratio * (h - 16));
+        const x = 12 + i * barWidth;
+        const y = h - 8 - barHeight;
+
+        const grad = visCtx.createLinearGradient(0, y, 0, h);
+        grad.addColorStop(0, "#ffe18d");
+        grad.addColorStop(0.6, "#f5c451");
+        grad.addColorStop(1, "#d93848");
+
+        visCtx.fillStyle = grad;
+        const rx = x + 2;
+        const rw = Math.max(4, barWidth - 5);
+        if (typeof visCtx.roundRect === "function") {
+          visCtx.beginPath();
+          visCtx.roundRect(rx, y, rw, barHeight, 4);
+          visCtx.fill();
+        } else {
+          visCtx.fillRect(rx, y, rw, barHeight);
+        }
+      }
+      window.requestAnimationFrame(drawVisualizer);
+    }
+    window.requestAnimationFrame(drawVisualizer);
+
+    // Music Event Listeners
+    topMuteBtn.addEventListener("click", () => audio.toggleMute());
+    playerMuteBtn.addEventListener("click", () => audio.toggleMute());
+    playPauseBtn.addEventListener("click", () => audio.togglePlay());
+    heroPlayMusicBtn.addEventListener("click", () => audio.togglePlay());
+    prevTrackBtn.addEventListener("click", () => audio.prevTrack());
+    nextTrackBtn.addEventListener("click", () => audio.nextTrack());
+    volumeSlider.addEventListener("input", (e) => {
+      audio.setVolume(Number(e.target.value) / 100);
+    });
+    seekSlider.addEventListener("input", (e) => {
+      audio.seekToRatio(Number(e.target.value) / 1000);
+    });
+    uploadAudioBtn.addEventListener("click", () => {
+      customAudioInput.click();
+    });
+    restorePlaylistBtn?.addEventListener("click", () => {
+      audio.restoreDefaults();
+    });
+    customAudioInput.addEventListener("change", (e) => {
+      audio.addLocalFiles(e.target.files);
+      customAudioInput.value = "";
+    });
+
+    // 4. Countdown & Clocks
+    let tzMode = localStorage.getItem(STORAGE_KEYS.tzMode) === "pht" ? "pht" : "local";
+    let midnightCelebratedYear = null;
+    let lastTotalSeconds = null;
+    let testCountdownTargetMs = null;
+
+    // Unlock Web Audio on the first user click or TV remote press so midnight sounds can auto-play
+    function unlockAudioOnce() {
+      audio.unlockAudio();
+      document.removeEventListener("pointerdown", unlockAudioOnce);
+      document.removeEventListener("keydown", unlockAudioOnce);
+    }
+    document.addEventListener("pointerdown", unlockAudioOnce, { passive: true });
+    document.addEventListener("keydown", unlockAudioOnce);
+
+    function syncTzButtons() {
+      tzButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tz === tzMode);
+      });
+    }
+    syncTzButtons();
+
+    tzButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tzMode = btn.dataset.tz === "pht" ? "pht" : "local";
+        localStorage.setItem(STORAGE_KEYS.tzMode, tzMode);
+        syncTzButtons();
+        updateClockAndCountdown();
+      });
+    });
+
+    function showHappyNewYear2027(year, durationMs = 30000) {
+      audio.unlockAudio();
+      setCountdownMinimized(false);
+      nyOverlayYear.textContent = String(year);
+      celebrationYear.textContent = String(year);
+      midnightBanner.classList.remove("hidden");
+      nyOverlay.classList.remove("hidden");
+      celebrationFireworks.triggerCelebration(durationMs);
+      stageFireworks.triggerCelebration(durationMs);
+      if (midnightAuldToggle.checked) {
+        audio.selectTrackById("auld-lang-syne", true);
+      }
+    }
+
+    const BASE_TITLE = document.title;
+    let floatingWin = null;
+    let floatingTimerEl = null;
+    let floatingYearEl = null;
+    let floatingClockEl = null;
+    let floatingOpening = false;
+
+    function buildFloatingContent(win, targetYearText, timerText) {
+      const doc = win.document;
+      doc.title = `NY ${targetYearText} Countdown`;
+      doc.head.innerHTML = `
+        <meta charset="UTF-8" />
+        <style>
+          * { box-sizing: border-box; }
+          body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at 20% 20%, #241326, #08121d 70%);
+            color: #f8f6f0;
+            border: 2px solid rgba(245, 196, 81, 0.55);
+          }
+          .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #f5c451;
+            text-transform: uppercase;
+          }
+          .clock {
+            color: #c2ccd6;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+          }
+          .timer {
+            font-size: 26px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.03em;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 2px 14px rgba(245, 196, 81, 0.35);
+          }
+          .timer.ny-hit {
+            font-size: 20px;
+            color: #ffe18d;
+          }
+          .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+          }
+          .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+          }
+          .btn-yt {
+            background: #d93848;
+            color: #fff;
+            flex: 1;
+          }
+          .btn-celeb {
+            background: #f5c451;
+            color: #1b1204;
+          }
+        </style>
+      `;
+      doc.body.innerHTML = `
+        <div class="top">
+          <span>🎆 NY <span id="pip-year">${targetYearText}</span></span>
+          <span class="clock" id="pip-clock">--:--:--</span>
+        </div>
+        <div class="timer" id="pip-timer">${timerText}</div>
+        <div class="actions">
+          <a class="btn btn-yt" href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">📺 TV Patrol on YouTube ↗</a>
+          <button type="button" class="btn btn-celeb" id="pip-celeb-btn">🎉 2027</button>
+        </div>
+      `;
+
+      floatingYearEl = doc.getElementById("pip-year");
+      floatingTimerEl = doc.getElementById("pip-timer");
+      floatingClockEl = doc.getElementById("pip-clock");
+      const celebBtn = doc.getElementById("pip-celeb-btn");
+      celebBtn?.addEventListener("click", () => {
+        window.focus();
+        launch2027Preview();
+      });
+
+      win.addEventListener("pagehide", () => {
+        floatingWin = null;
+        floatingTimerEl = null;
+        floatingYearEl = null;
+        floatingClockEl = null;
+      });
+    }
+
+    async function openFloatingCountdown() {
+      if (floatingWin && !floatingWin.closed) {
+        floatingWin.focus?.();
+        return;
+      }
+      if (floatingOpening) return;
+      floatingOpening = true;
+
+      try {
+        const targetYearText = targetYearDisplay.textContent || "2027";
+        const timerText = miniCdReadout.textContent || "00d : 00h : 00m : 00s";
+
+        if ("documentPictureInPicture" in window) {
+          floatingWin = await window.documentPictureInPicture.requestWindow({
+            width: 390,
+            height: 155
+          });
+          buildFloatingContent(floatingWin, targetYearText, timerText);
+          setCountdownMinimized(true);
+          updateClockAndCountdown();
+          return;
+        }
+
+        const popup = window.open(
+          "",
+          "ny2027_floating_countdown",
+          "popup=yes,width=390,height=165,left=40,top=40"
+        );
+        if (popup) {
+          floatingWin = popup;
+          buildFloatingContent(floatingWin, targetYearText, timerText);
+          setCountdownMinimized(true);
+          updateClockAndCountdown();
+        }
+      } catch {
+        // Ignore if browser blocks pop-out; mini dock remains available
+      } finally {
+        floatingOpening = false;
+      }
+    }
+
+    function setCountdownMinimized(minimized) {
+      countdownCard.classList.toggle("is-minimized", minimized);
+      countdownBody.classList.toggle("hidden", minimized);
+      miniCountdownDock.classList.toggle("hidden", !minimized);
+      if (!minimized) {
+        document.title = BASE_TITLE;
+      }
+      minimizeCountdownBtn.innerHTML = minimized
+        ? '<span aria-hidden="true">🗖</span><span>Expand</span>'
+        : '<span aria-hidden="true">🗕</span><span>Minimize</span>';
+    }
+
+    floatCountdownBtn?.addEventListener("click", openFloatingCountdown);
+    miniFloatBtn?.addEventListener("click", openFloatingCountdown);
+
+    [heroTvPatrolLink, miniTvPatrolLink].forEach((link) => {
+      link?.addEventListener("click", () => {
+        if (!floatingWin || floatingWin.closed) {
+          openFloatingCountdown();
+        }
+      });
+    });
+
+    minimizeCountdownBtn.addEventListener("click", () => {
+      const next = !countdownCard.classList.contains("is-minimized");
+      setCountdownMinimized(next);
+    });
+
+    expandCountdownBtn.addEventListener("click", () => {
+      setCountdownMinimized(false);
+      countdownCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    function updateClockAndCountdown() {
+      const now = new Date();
+      const nowMs = now.getTime();
+
+      footerYear.textContent = String(now.getFullYear());
+
+      // Live badge
+      liveClockBadge.textContent = now.toLocaleString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const pht = getManilaParts(nowMs);
+
+      // Target Year & Remaining Time
+      let currentYear;
+      let isJan1;
+      let isDec25;
+      let targetMs;
+
+      if (tzMode === "pht") {
+        currentYear = pht.year;
+        isJan1 = pht.month === 0 && pht.date === 1;
+        isDec25 = pht.month === 11 && pht.date === 25;
+        const targetYear = currentYear + 1;
+        targetMs = Date.UTC(targetYear, 0, 1, 0, 0, 0) - 8 * 3600 * 1000;
+      } else {
+        currentYear = now.getFullYear();
+        isJan1 = now.getMonth() === 0 && now.getDate() === 1;
+        isDec25 = now.getMonth() === 11 && now.getDate() === 25;
+        const targetYear = currentYear + 1;
+        targetMs = new Date(targetYear, 0, 1, 0, 0, 0, 0).getTime();
+      }
+
+      const displayTargetYear = currentYear + 1;
+      targetYearDisplay.textContent = String(displayTargetYear);
+      captionYear.textContent = String(displayTargetYear);
+      miniTargetYear.textContent = String(displayTargetYear);
+      countdownCaption.textContent = `Time Remaining Until January 1, ${displayTargetYear} (${tzMode === "pht" ? "PHT" : "Local"})`;
+
+      if (isDec25) {
+        seasonBadge.textContent = "🎄 Merry Christmas! Wishing Your Home Peace & Joy";
+      } else if (isJan1) {
+        seasonBadge.textContent = `🥂 HAPPY NEW YEAR ${currentYear}!`;
+      } else {
+        seasonBadge.textContent = "🎄 Merry Christmas & Happy New Year";
+      }
+
+      const effectiveTargetMs = testCountdownTargetMs !== null ? testCountdownTargetMs : targetMs;
+      const diffMs = Math.max(0, effectiveTargetMs - nowMs);
+      const totalSeconds = Math.ceil(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      cdDays.textContent = pad2(days);
+      cdHours.textContent = pad2(hours);
+      cdMinutes.textContent = pad2(minutes);
+      cdSeconds.textContent = pad2(seconds);
+      const compactText = `${pad2(days)}d : ${pad2(hours)}h : ${pad2(minutes)}m : ${pad2(seconds)}s`;
+      miniCdReadout.textContent = compactText;
+
+      const hitZeroNow = lastTotalSeconds !== null && lastTotalSeconds > 0 && totalSeconds === 0;
+      lastTotalSeconds = totalSeconds;
+
+      if (countdownCard.classList.contains("is-minimized") || (floatingWin && !floatingWin.closed)) {
+        document.title = isJan1
+          ? `HAPPY NEW YEAR ${currentYear}!`
+          : `${compactText} — NY ${displayTargetYear}`;
+      }
+
+      if (floatingWin && !floatingWin.closed && floatingTimerEl && floatingYearEl && floatingClockEl) {
+        floatingYearEl.textContent = String(isJan1 ? currentYear : displayTargetYear);
+        floatingTimerEl.textContent = (isJan1 || hitZeroNow) ? `🎆 HAPPY NEW YEAR ${displayTargetYear}!` : compactText;
+        floatingTimerEl.classList.toggle("ny-hit", isJan1 || hitZeroNow);
+        floatingClockEl.textContent = tzMode === "pht"
+          ? `${pad2(pht.hours)}:${pad2(pht.minutes)}:${pad2(pht.seconds)} PHT`
+          : now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      if (hitZeroNow) {
+        const wasTest = testCountdownTargetMs !== null;
+        testCountdownTargetMs = null;
+        const celebYear = wasTest ? displayTargetYear : currentYear;
+        if (!wasTest) {
+          midnightCelebratedYear = celebYear;
+        }
+        previewActive = wasTest;
+        showHappyNewYear2027(celebYear, 30000);
+        if (wasTest) {
+          if (previewTimeoutId) window.clearTimeout(previewTimeoutId);
+          previewTimeoutId = window.setTimeout(() => {
+            previewActive = false;
+          }, 30000);
+        }
+      } else if (isJan1) {
+        celebrationYear.textContent = String(currentYear);
+        midnightBanner.classList.remove("hidden");
+        const activeHours = tzMode === "pht" ? pht.hours : now.getHours();
+        const activeMinutes = tzMode === "pht" ? pht.minutes : now.getMinutes();
+        if (midnightCelebratedYear !== currentYear && activeHours === 0 && activeMinutes < 5) {
+          midnightCelebratedYear = currentYear;
+          showHappyNewYear2027(currentYear, 30000);
+        }
+      } else if (!previewActive) {
+        midnightBanner.classList.add("hidden");
+      }
+    }
+
+    let previewActive = false;
+    let previewTimeoutId = null;
+
+    function launch2027Preview() {
+      previewActive = true;
+      const targetYear = Number(targetYearDisplay.textContent) || 2027;
+      showHappyNewYear2027(targetYear, 20000);
+      if (previewTimeoutId) window.clearTimeout(previewTimeoutId);
+      previewTimeoutId = window.setTimeout(() => {
+        previewActive = false;
+        updateClockAndCountdown();
+      }, 20000);
+    }
+
+    testCountdownBtn?.addEventListener("click", () => {
+      audio.unlockAudio();
+      previewActive = false;
+      testCountdownTargetMs = Date.now() + 5000;
+      lastTotalSeconds = 5;
+      updateClockAndCountdown();
+    });
+
+    previewCelebrationBtn.addEventListener("click", launch2027Preview);
+    fullscreenFireworksBtn.addEventListener("click", launch2027Preview);
+
+    nyMoreFireworksBtn.addEventListener("click", () => {
+      audio.unlockAudio();
+      celebrationFireworks.triggerCelebration(12000);
+      stageFireworks.launchSalvo(7);
+    });
+
+    nyCloseOverlayBtn.addEventListener("click", () => {
+      nyOverlay.classList.add("hidden");
+    });
+
+    updateClockAndCountdown();
+    window.setInterval(updateClockAndCountdown, 1000);
+
+    // 5. Family Greeting Customization
+    const savedSignature = localStorage.getItem(STORAGE_KEYS.familySignature);
+    if (savedSignature) {
+      familySignatureText.textContent = savedSignature;
+      familyNameInput.value = savedSignature;
+    }
+
+    familyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = familyNameInput.value.trim();
+      const finalText = value || "From Our Home to Yours — Happy Holidays!";
+      familySignatureText.textContent = finalText;
+      localStorage.setItem(STORAGE_KEYS.familySignature, finalText);
+    });
+
+    // 6. Top Controls: Lights, Snow, TV Fullscreen
+    lightsModeBtn.addEventListener("click", () => {
+      const mode = lights.cycleMode();
+      lightsModeLabel.textContent = mode;
+    });
+
+    snowToggleBtn.addEventListener("click", () => {
+      const nextState = !snow.enabled;
+      snow.setEnabled(nextState);
+      snowToggleBtn.setAttribute("aria-pressed", String(nextState));
+      snowToggleBtn.style.opacity = nextState ? "1" : "0.6";
+    });
+
+    let tvWakeLock = null;
+
+    async function requestTvWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !tvWakeLock) {
+          tvWakeLock = await navigator.wakeLock.request("screen");
+          tvWakeLock.addEventListener("release", () => {
+            tvWakeLock = null;
+          });
+        }
+      } catch {
+        // Ignore on unsupported TV browsers
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        requestTvWakeLock();
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    tvFullscreenBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenLabel.textContent = document.fullscreenElement ? "Exit Fullscreen" : "TV Fullscreen";
+      if (document.fullscreenElement) {
+        requestTvWakeLock();
+      }
+    });
+
+    // 7. Interactive Fireworks Controls & Sound
+    function syncFireworksSoundButton() {
+      const on = audio.fireworksSoundEnabled;
+      fireworksSoundBtn.classList.toggle("active", on);
+      fireworksSoundBtn.setAttribute("aria-pressed", String(on));
+      fireworksSoundBtn.textContent = on ? "🔊 Firework Sound: ON" : "🔇 Firework Sound: OFF";
+    }
+    syncFireworksSoundButton();
+
+    fireworksSoundBtn.addEventListener("click", async () => {
+      await audio.unlockAudio();
+      audio.setFireworksSoundEnabled(!audio.fireworksSoundEnabled);
+      syncFireworksSoundButton();
+      if (audio.fireworksSoundEnabled) {
+        stageFireworks.launchRandom();
+      }
+    });
+
+    fireworksCanvas.addEventListener("click", async (e) => {
+      await audio.unlockAudio();
+      const rect = fireworksCanvas.getBoundingClientRect();
+      stageFireworks.launchTo(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    launchBurstBtn.addEventListener("click", async () => {
+      await audio.unlockAudio();
+      stageFireworks.launchSalvo(8);
+    });
+
+    autoFireworksBtn.addEventListener("click", async () => {
+      await audio.unlockAudio();
+      stageFireworks.autoShow = !stageFireworks.autoShow;
+      autoFireworksBtn.classList.toggle("active", stageFireworks.autoShow);
+      autoFireworksBtn.setAttribute("aria-pressed", String(stageFireworks.autoShow));
+      autoFireworksBtn.textContent = stageFireworks.autoShow ? "✨ Auto Show: ON" : "✨ Auto Show: OFF";
+    });
+
+    // 9. Keyboard & TV Remote Shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      if (e.key === "Escape" && !nyOverlay.classList.contains("hidden")) {
+        e.preventDefault();
+        nyOverlay.classList.add("hidden");
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        audio.toggleMute();
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.code === "Space" && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault();
+        audio.togglePlay();
+      }
+    });
+  });
+})();
