@@ -8,8 +8,9 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Christmas &amp; New Year Celebration | Festive TV &amp; Web Hub</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -336,26 +337,20 @@
     </button>
   </div>
 
-  <!-- Install on TV Modal Guide -->
+  <!-- Install on TV Modal Guide (No URL pasting needed) -->
   <div id="install-tv-modal" class="ny-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="install-tv-title">
     <div class="install-modal-card glass-panel">
       <div class="install-modal-header">
         <h2 id="install-tv-title">📲 Install on Your Smart TV</h2>
         <button type="button" class="btn btn-glass btn-sm" id="close-install-modal-btn" aria-label="Close install guide">✕</button>
       </div>
-      <p class="install-modal-lead">
-        Save this holiday celebration as an app on your Smart TV, Android TV, Google TV, or phone so it opens directly without typing the URL again.
+      <p class="install-modal-lead" id="install-modal-status">
+        Tap <strong>Install App Now</strong> when ready, or use your TV browser's <strong>Add to Home screen / Bookmark</strong> button so you never have to type or paste a URL.
       </p>
 
-      <div class="install-url-box">
-        <code id="install-url-readout">https://lawrencejay22.github.io/Holiday_Celebration/</code>
-        <button type="button" class="btn btn-gold btn-sm" id="copy-tv-url-btn">Copy URL</button>
-      </div>
-
       <ol class="install-steps">
-        <li><strong>Google TV / Android TV / Chrome / Edge:</strong> Open the browser menu (<code>⋮</code>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
-        <li><strong>Samsung / LG / Other Smart TV Browser:</strong> Open this URL in the TV browser and press the <strong>Bookmark / Add to Home</strong> star so it appears on your TV launch bar.</li>
-        <li><strong>Quick Option from PC / Phone:</strong> Open in Chrome, click <code>⋮</code> → <strong>Cast, save, and share</strong> → <strong>Cast…</strong> to show it on your TV immediately.</li>
+        <li><strong>Google TV / Android TV / Chrome / Edge:</strong> Click <strong>Install App Now</strong> below (or tap the browser menu <code>⋮</code> → <strong>Install app</strong> / <strong>Add to Home screen</strong>) to install automatically.</li>
+        <li><strong>Samsung / LG / Other Smart TV Browser:</strong> Press the <strong>★ Star / Bookmark / Add to Home</strong> button on your TV browser bar to pin this page directly onto your TV home screen.</li>
       </ol>
 
       <div class="install-modal-actions">

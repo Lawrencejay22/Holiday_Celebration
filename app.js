@@ -73,10 +73,9 @@
     const scrollDownBtn = document.getElementById("scroll-down-btn");
 
     const installTvModal = document.getElementById("install-tv-modal");
+    const installModalStatus = document.getElementById("install-modal-status");
     const closeInstallModalBtn = document.getElementById("close-install-modal-btn");
     const doneInstallModalBtn = document.getElementById("done-install-modal-btn");
-    const installUrlReadout = document.getElementById("install-url-readout");
-    const copyTvUrlBtn = document.getElementById("copy-tv-url-btn");
     const triggerNativeInstallBtn = document.getElementById("trigger-native-install-btn");
 
     const liveClockBadge = document.getElementById("live-clock-badge");
@@ -882,16 +881,16 @@
       installTvLabel.textContent = "Installed on TV";
     }
 
-    if (installUrlReadout) {
-      installUrlReadout.textContent = window.location.protocol === "file:"
-        ? "https://lawrencejay22.github.io/Holiday_Celebration/"
-        : window.location.href;
-    }
-
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
       triggerNativeInstallBtn?.classList.remove("hidden");
+      if (installModalStatus) {
+        installModalStatus.innerHTML = "Your TV/browser is ready for one-tap installation. Click <strong>Install App Now</strong> below.";
+      }
+      if (installTvModal && !installTvModal.classList.contains("hidden")) {
+        promptNativeInstall();
+      }
     });
 
     window.addEventListener("appinstalled", () => {
@@ -909,24 +908,26 @@
       const result = await deferredInstallPrompt.userChoice.catch(() => null);
       if (result && result.outcome === "accepted") {
         deferredInstallPrompt = null;
+        installTvModal?.classList.add("hidden");
         return true;
       }
       return false;
     }
 
     installTvBtn?.addEventListener("click", async () => {
+      if (isStandalone) return;
       if (deferredInstallPrompt) {
-        const accepted = await promptNativeInstall();
-        if (accepted) return;
+        await promptNativeInstall();
+        return;
+      }
+      if (window.location.protocol === "file:" && installModalStatus) {
+        installModalStatus.textContent = "Automatic installation only works when opened from your hosted HTTPS site (not a local file://).";
       }
       installTvModal?.classList.remove("hidden");
     });
 
     triggerNativeInstallBtn?.addEventListener("click", async () => {
-      const accepted = await promptNativeInstall();
-      if (accepted) {
-        installTvModal?.classList.add("hidden");
-      }
+      await promptNativeInstall();
     });
 
     closeInstallModalBtn?.addEventListener("click", () => {
@@ -938,19 +939,6 @@
     installTvModal?.addEventListener("click", (e) => {
       if (e.target === installTvModal) {
         installTvModal.classList.add("hidden");
-      }
-    });
-
-    copyTvUrlBtn?.addEventListener("click", async () => {
-      const urlText = installUrlReadout?.textContent || window.location.href;
-      try {
-        await navigator.clipboard.writeText(urlText);
-        copyTvUrlBtn.textContent = "Copied!";
-        window.setTimeout(() => {
-          copyTvUrlBtn.textContent = "Copy URL";
-        }, 2000);
-      } catch {
-        copyTvUrlBtn.textContent = "Select & Copy URL";
       }
     });
 

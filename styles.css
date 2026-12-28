@@ -1146,24 +1146,6 @@ main {
   font-size: 0.95rem;
 }
 
-.install-url-box {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.install-url-box code {
-  color: var(--gold-bright);
-  font-size: 0.88rem;
-  word-break: break-all;
-}
-
 .install-steps {
   margin: 0;
   padding-left: 20px;

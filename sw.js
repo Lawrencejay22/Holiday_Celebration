@@ -1,4 +1,4 @@
-const CACHE_NAME = "holiday-2027-v2";
+const CACHE_NAME = "holiday-2027-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const APP_SHELL = [
   "./visuals.js",
   "./app.js",
   "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
   "./icon.svg"
 ];
 
