@@ -47,9 +47,32 @@
     }
   ];
 
+  const DELETED_STORAGE_KEY = "holiday_tv_deleted_tracks";
+
+  function loadDeletedTrackIds() {
+    try {
+      const raw = localStorage.getItem(DELETED_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? new Set(parsed) : new Set();
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveDeletedTrackIds(idSet) {
+    try {
+      localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(Array.from(idSet)));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
   class FestiveAudioEngine {
     constructor() {
-      this.tracks = DEFAULT_TRACKS.map((t) => ({ ...t }));
+      this.deletedIds = loadDeletedTrackIds();
+      this.tracks = DEFAULT_TRACKS
+        .filter((t) => !this.deletedIds.has(t.id))
+        .map((t) => ({ ...t }));
       this.trackIndex = 0;
 
       // Real HTML5 Audio player for studio MP3/OGG & user local files
@@ -141,7 +164,7 @@
         return {
           id: "empty",
           title: "Playlist is empty",
-          desc: "Click Add Own MP3s or Restore to load songs",
+          desc: "Click Add Own MP3s to load songs from your device",
           badge: "Empty",
           url: ""
         };
@@ -177,6 +200,9 @@
       const [removed] = this.tracks.splice(index, 1);
       if (removed?.url && removed.url.startsWith("blob:")) {
         URL.revokeObjectURL(removed.url);
+      } else if (removed?.id) {
+        this.deletedIds.add(removed.id);
+        saveDeletedTrackIds(this.deletedIds);
       }
 
       if (!this.tracks.length) {
@@ -202,17 +228,6 @@
 
       this.emitChange();
       return true;
-    }
-
-    restoreDefaults() {
-      this.tracks.forEach((t) => {
-        if (t?.url && t.url.startsWith("blob:")) {
-          URL.revokeObjectURL(t.url);
-        }
-      });
-      this.tracks = DEFAULT_TRACKS.map((t) => ({ ...t }));
-      this.loadTrackSource(0);
-      this.emitChange();
     }
 
     addLocalFiles(fileList) {
@@ -247,7 +262,7 @@
     async play() {
       if (!this.tracks.length) {
         this.isPlaying = false;
-        this.errorMessage = "Playlist is empty — add MP3s or restore defaults.";
+        this.errorMessage = "Playlist is empty — click Add Own MP3s to load songs.";
         this.emitChange();
         return false;
       }

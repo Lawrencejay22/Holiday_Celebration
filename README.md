@@ -6,7 +6,7 @@ A responsive, TV-ready holiday celebration website built with plain **HTML, CSS,
 - **Animated Christmas Lights**: Multi-color bulb strand with Twinkle, Chase, Wave, Steady, and Off modes.
 - **Snowfall & Fireworks with Sound**: Smooth HTML5 Canvas snowfall and an interactive + automatic New Year fireworks display with synthesized launch, boom, and crackle sound effects (`Firework Sound: ON/OFF`).
 - **New Year 2027 Countdown & Minimize Mode**: Live countdown supporting both Device Time and Manila Time (`PHT / UTC+8`), a **Minimize** mode that keeps a compact floating countdown + direct **TV Patrol on YouTube ↗** button handy, and a fullscreen **HAPPY NEW YEAR 2027** celebration banner.
-- **Holiday Music Player**: Plays real royalty-free Christmas & remix recordings (Wikimedia Commons / CC-BY) plus custom MP3 uploads from your device, with play/pause, mute/unmute, volume & seek controls, and per-song delete/restore buttons on the playlist.
+- **Holiday Music Player**: Plays real royalty-free Christmas & remix recordings (Wikimedia Commons / CC-BY) plus custom MP3 uploads from your device, with play/pause, mute/unmute, volume & seek controls, and permanent per-song deletion from the playlist.
 - **Merry Christmas & Happy New Year Greetings**: Dual holiday cards with a customizable family/household signature saved in `localStorage`.
 - **TV & Mobile Controls**: Supports keyboard/TV remote shortcuts (`M` = Mute/Unmute, `Space` = Play/Pause music, `F` = TV Fullscreen) and large focus indicators.
 

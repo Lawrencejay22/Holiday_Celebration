@@ -124,7 +124,6 @@
     const volumePercent = document.getElementById("volume-percent");
     const trackListEl = document.getElementById("track-list");
     const uploadAudioBtn = document.getElementById("upload-audio-btn");
-    const restorePlaylistBtn = document.getElementById("restore-playlist-btn");
     const customAudioInput = document.getElementById("custom-audio-input");
     const seekSlider = document.getElementById("seek-slider");
     const timeElapsed = document.getElementById("time-elapsed");
@@ -220,12 +219,11 @@
     function renderTrackList() {
       const tracks = audio.getTracks();
       trackListEl.innerHTML = "";
-      restorePlaylistBtn?.classList.toggle("hidden", tracks.length >= 5);
 
       if (!tracks.length) {
         const emptyLi = document.createElement("li");
         emptyLi.className = "track-empty";
-        emptyLi.textContent = "No songs in your playlist. Click Add Own MP3s or Restore.";
+        emptyLi.textContent = "No songs in your playlist. Click Add Own MP3s to load songs.";
         trackListEl.appendChild(emptyLi);
         return;
       }
@@ -393,9 +391,6 @@
     });
     uploadAudioBtn.addEventListener("click", () => {
       customAudioInput.click();
-    });
-    restorePlaylistBtn?.addEventListener("click", () => {
-      audio.restoreDefaults();
     });
     customAudioInput.addEventListener("change", (e) => {
       audio.addLocalFiles(e.target.files);
