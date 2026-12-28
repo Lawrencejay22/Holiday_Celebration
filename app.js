@@ -433,11 +433,40 @@
       customAudioInput.value = "";
     });
 
-    // 4. Countdown & Clocks
-    let tzMode = localStorage.getItem(STORAGE_KEYS.tzMode) === "pht" ? "pht" : "local";
+    // 4. Countdown & Clocks (aligned to exact second ticks + Manila PHT default like timeanddate p0=145)
+    let tzMode = localStorage.getItem(STORAGE_KEYS.tzMode) === "local" ? "local" : "pht";
+    let clockOffsetMs = 0;
     let midnightCelebratedYear = null;
     let lastTotalSeconds = null;
     let testCountdownTargetMs = null;
+    let countdownTickTimer = null;
+
+    function getCorrectedNowMs() {
+      return Date.now() + clockOffsetMs;
+    }
+
+    async function syncServerTime() {
+      if (window.location.protocol === "file:") return;
+      try {
+        const t0 = Date.now();
+        const res = await fetch("./manifest.webmanifest", { method: "HEAD", cache: "no-store" });
+        const t1 = Date.now();
+        const dateHeader = res.headers.get("Date");
+        if (!dateHeader) return;
+        const serverMs = Date.parse(dateHeader);
+        if (!Number.isFinite(serverMs)) return;
+        const rtt = t1 - t0;
+        const estimatedServerMs = serverMs + 500 + Math.round(rtt / 2);
+        const drift = estimatedServerMs - t1;
+        // Only apply offset if device/TV clock is off by more than 1.5s
+        if (Math.abs(drift) > 1500) {
+          clockOffsetMs = drift;
+          scheduleCountdownTick(true);
+        }
+      } catch {
+        // Ignore when offline
+      }
+    }
 
     // Unlock Web Audio on the first user click or TV remote press so midnight sounds can auto-play
     function unlockAudioOnce() {
@@ -756,22 +785,34 @@
     });
 
     function updateClockAndCountdown() {
-      const now = new Date();
-      const nowMs = now.getTime();
+      const nowMs = getCorrectedNowMs();
+      const now = new Date(nowMs);
+      const pht = getManilaParts(nowMs);
 
       footerYear.textContent = String(now.getFullYear());
 
-      // Live badge
-      liveClockBadge.textContent = now.toLocaleString(undefined, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-
-      const pht = getManilaParts(nowMs);
+      // Live badge (Manila PHT when PHT is active, or Device Time when Local is active)
+      if (tzMode === "pht") {
+        const phtUtcDate = new Date(nowMs + 8 * 3600 * 1000);
+        liveClockBadge.textContent = phtUtcDate.toLocaleString(undefined, {
+          timeZone: "UTC",
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }) + " PHT";
+      } else {
+        liveClockBadge.textContent = now.toLocaleString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
 
       // Target Year & Remaining Time
       let currentYear;
@@ -808,8 +849,9 @@
       }
 
       const effectiveTargetMs = testCountdownTargetMs !== null ? testCountdownTargetMs : targetMs;
-      const diffMs = Math.max(0, effectiveTargetMs - nowMs);
-      const totalSeconds = Math.ceil(diffMs / 1000);
+      const wholeNowSec = Math.floor(nowMs / 1000);
+      const targetSec = Math.floor(effectiveTargetMs / 1000);
+      const totalSeconds = Math.max(0, targetSec - wholeNowSec);
       const days = Math.floor(totalSeconds / 86400);
       const hours = Math.floor((totalSeconds % 86400) / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -886,9 +928,10 @@
     testCountdownBtn?.addEventListener("click", () => {
       audio.unlockAudio();
       previewActive = false;
-      testCountdownTargetMs = Date.now() + 5000;
+      const wholeNowSec = Math.floor(getCorrectedNowMs() / 1000);
+      testCountdownTargetMs = (wholeNowSec + 5) * 1000;
       lastTotalSeconds = 5;
-      updateClockAndCountdown();
+      scheduleCountdownTick(true);
     });
 
     previewCelebrationBtn.addEventListener("click", launch2027Preview);
@@ -904,8 +947,21 @@
       nyOverlay.classList.add("hidden");
     });
 
-    updateClockAndCountdown();
-    window.setInterval(updateClockAndCountdown, 1000);
+    function scheduleCountdownTick(runNow = true) {
+      if (countdownTickTimer) {
+        window.clearTimeout(countdownTickTimer);
+        countdownTickTimer = null;
+      }
+      if (runNow) {
+        updateClockAndCountdown();
+      }
+      const msIntoSecond = ((getCorrectedNowMs() % 1000) + 1000) % 1000;
+      const delay = 1000 - msIntoSecond + 15;
+      countdownTickTimer = window.setTimeout(() => scheduleCountdownTick(true), delay);
+    }
+
+    scheduleCountdownTick(true);
+    syncServerTime();
 
     // 5. Family Greeting Customization
     const savedSignature = localStorage.getItem(STORAGE_KEYS.familySignature);
