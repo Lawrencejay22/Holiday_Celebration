@@ -8,7 +8,7 @@ A responsive, TV-ready holiday celebration website built with plain **HTML, CSS,
 - **New Year 2027 Countdown & Minimize Mode**: Live countdown supporting both Device Time and Manila Time (`PHT / UTC+8`), a **Minimize** mode that keeps a compact floating countdown + direct **TV Patrol on YouTube ↗** button handy, and a fullscreen **HAPPY NEW YEAR 2027** celebration banner.
 - **Holiday Music Player**: Clean, empty playlist ready for your own MP3/WAV/OGG/M4A songs via **Add Own MP3s**, with play/pause, mute/unmute, volume & seek controls, and per-song delete buttons.
 - **Merry Christmas & Happy New Year Greetings**: Dual holiday cards with a customizable family/household signature saved in `localStorage`.
-- **TV & Mobile Controls**: Supports keyboard/TV remote shortcuts (`M` = Mute/Unmute, `Space` = Play/Pause music, `F` = TV Fullscreen) and large focus indicators.
+- **TV & Mobile Controls**: On-screen **⬆ Up / ⬇ Down** TV scroll buttons, **📲 Install on TV** (PWA manifest + Smart TV installation guide), keyboard/remote shortcuts (`M` = Mute/Unmute, `Space` = Play/Pause music), and large focus indicators.
 
 ## Deploying for Your TV
 

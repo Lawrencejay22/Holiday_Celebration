@@ -66,8 +66,18 @@
     const lightsModeBtn = document.getElementById("lights-mode-btn");
     const lightsModeLabel = document.getElementById("lights-mode-label");
     const snowToggleBtn = document.getElementById("snow-toggle-btn");
-    const tvFullscreenBtn = document.getElementById("tv-fullscreen-btn");
-    const fullscreenLabel = document.getElementById("fullscreen-label");
+    const installTvBtn = document.getElementById("install-tv-btn");
+    const installTvLabel = document.getElementById("install-tv-label");
+
+    const scrollUpBtn = document.getElementById("scroll-up-btn");
+    const scrollDownBtn = document.getElementById("scroll-down-btn");
+
+    const installTvModal = document.getElementById("install-tv-modal");
+    const closeInstallModalBtn = document.getElementById("close-install-modal-btn");
+    const doneInstallModalBtn = document.getElementById("done-install-modal-btn");
+    const installUrlReadout = document.getElementById("install-url-readout");
+    const copyTvUrlBtn = document.getElementById("copy-tv-url-btn");
+    const triggerNativeInstallBtn = document.getElementById("trigger-native-install-btn");
 
     const liveClockBadge = document.getElementById("live-clock-badge");
     const seasonBadge = document.getElementById("season-badge");
@@ -827,20 +837,116 @@
       }
     }
 
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
+    // Keep TV screen awake on interaction and when tab returns visible
+    document.addEventListener("pointerdown", requestTvWakeLock, { once: true, passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
         requestTvWakeLock();
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
       }
+    });
+
+    // TV Up / Down Scroll Controls
+    function updateScrollButtons() {
+      if (!scrollUpBtn || !scrollDownBtn) return;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      scrollUpBtn.disabled = window.scrollY <= 12;
+      scrollDownBtn.disabled = window.scrollY >= maxScroll - 12;
     }
 
-    tvFullscreenBtn.addEventListener("click", toggleFullscreen);
-    document.addEventListener("fullscreenchange", () => {
-      fullscreenLabel.textContent = document.fullscreenElement ? "Exit Fullscreen" : "TV Fullscreen";
-      if (document.fullscreenElement) {
-        requestTvWakeLock();
+    scrollUpBtn?.addEventListener("click", () => {
+      const step = Math.max(260, Math.round(window.innerHeight * 0.78));
+      window.scrollBy({ top: -step, behavior: "smooth" });
+    });
+
+    scrollDownBtn?.addEventListener("click", () => {
+      const step = Math.max(260, Math.round(window.innerHeight * 0.78));
+      window.scrollBy({ top: step, behavior: "smooth" });
+    });
+
+    window.addEventListener("scroll", updateScrollButtons, { passive: true });
+    window.addEventListener("resize", updateScrollButtons);
+    updateScrollButtons();
+
+    // Install on TV (PWA + Smart TV Install Guide)
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    let deferredInstallPrompt = null;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone && installTvLabel) {
+      installTvLabel.textContent = "Installed on TV";
+    }
+
+    if (installUrlReadout) {
+      installUrlReadout.textContent = window.location.protocol === "file:"
+        ? "https://lawrencejay22.github.io/Holiday_Celebration/"
+        : window.location.href;
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      triggerNativeInstallBtn?.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      triggerNativeInstallBtn?.classList.add("hidden");
+      if (installTvLabel) {
+        installTvLabel.textContent = "Installed on TV";
+      }
+      installTvModal?.classList.add("hidden");
+    });
+
+    async function promptNativeInstall() {
+      if (!deferredInstallPrompt) return false;
+      deferredInstallPrompt.prompt();
+      const result = await deferredInstallPrompt.userChoice.catch(() => null);
+      if (result && result.outcome === "accepted") {
+        deferredInstallPrompt = null;
+        return true;
+      }
+      return false;
+    }
+
+    installTvBtn?.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        const accepted = await promptNativeInstall();
+        if (accepted) return;
+      }
+      installTvModal?.classList.remove("hidden");
+    });
+
+    triggerNativeInstallBtn?.addEventListener("click", async () => {
+      const accepted = await promptNativeInstall();
+      if (accepted) {
+        installTvModal?.classList.add("hidden");
+      }
+    });
+
+    closeInstallModalBtn?.addEventListener("click", () => {
+      installTvModal?.classList.add("hidden");
+    });
+    doneInstallModalBtn?.addEventListener("click", () => {
+      installTvModal?.classList.add("hidden");
+    });
+    installTvModal?.addEventListener("click", (e) => {
+      if (e.target === installTvModal) {
+        installTvModal.classList.add("hidden");
+      }
+    });
+
+    copyTvUrlBtn?.addEventListener("click", async () => {
+      const urlText = installUrlReadout?.textContent || window.location.href;
+      try {
+        await navigator.clipboard.writeText(urlText);
+        copyTvUrlBtn.textContent = "Copied!";
+        window.setTimeout(() => {
+          copyTvUrlBtn.textContent = "Copy URL";
+        }, 2000);
+      } catch {
+        copyTvUrlBtn.textContent = "Select & Copy URL";
       }
     });
 
@@ -891,15 +997,15 @@
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
-      if (e.key === "Escape" && !nyOverlay.classList.contains("hidden")) {
+      if (e.key === "Escape" && !installTvModal?.classList.contains("hidden")) {
+        e.preventDefault();
+        installTvModal.classList.add("hidden");
+      } else if (e.key === "Escape" && !nyOverlay.classList.contains("hidden")) {
         e.preventDefault();
         nyOverlay.classList.add("hidden");
       } else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         audio.toggleMute();
-      } else if (e.key === "f" || e.key === "F") {
-        e.preventDefault();
-        toggleFullscreen();
       } else if (e.code === "Space" && tag !== "BUTTON" && tag !== "A") {
         e.preventDefault();
         audio.togglePlay();
