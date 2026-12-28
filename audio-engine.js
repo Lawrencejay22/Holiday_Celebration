@@ -1,7 +1,15 @@
 (() => {
   "use strict";
 
-  const DEFAULT_TRACKS = [];
+  const DEFAULT_TRACKS = [
+    {
+      id: "christmas-remix-nonstop-2026",
+      title: "CHRISTMAS REMIX NONSTOP DISCO 2026",
+      desc: "Nonstop Christmas Disco Remix (Built-in for TV & Web)",
+      badge: "MP3 • Remix",
+      url: "./CHRISTMAS%20REMIX%20NONSTOP%20DISCO%202026.mp3"
+    }
+  ];
 
   const DELETED_STORAGE_KEY = "holiday_tv_deleted_tracks";
   const LAST_TRACK_KEY = "holiday_tv_last_track_id";

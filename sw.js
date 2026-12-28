@@ -1,4 +1,4 @@
-const CACHE_NAME = "holiday-2027-v4";
+const CACHE_NAME = "holiday-2027-v5";
 const USER_AUDIO_CACHE = "holiday-2027-user-audio";
 const APP_SHELL = [
   "./",
@@ -35,8 +35,10 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (event.request.headers.has("range")) return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith(".mp3")) return;
 
   event.respondWith(
     fetch(event.request)
