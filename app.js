@@ -323,6 +323,11 @@
       volumePercent.textContent = `${Math.round(state.volume * 100)}%`;
 
       renderTrackList();
+      if (playingAudibly && !document.hidden) {
+        startVisualizer();
+      } else {
+        drawStaticVisualizer();
+      }
     }
 
     audio.onChange = syncAudioUI;
@@ -337,6 +342,65 @@
       }
     };
 
+    // Audio Visualizer Loop (only animates while music is audibly playing)
+    let visPhase = 0;
+    let visRafId = null;
+    let visLastDraw = 0;
+    const visGrad = visCtx.createLinearGradient(0, 0, 0, visualizerCanvas.height);
+    visGrad.addColorStop(0, "#ffe18d");
+    visGrad.addColorStop(0.6, "#f5c451");
+    visGrad.addColorStop(1, "#d93848");
+
+    function renderVisualizerBars(animated) {
+      const w = visualizerCanvas.width;
+      const h = visualizerCanvas.height;
+      visCtx.clearRect(0, 0, w, h);
+
+      const bars = 24;
+      const barWidth = (w - 24) / bars;
+      visCtx.fillStyle = visGrad;
+
+      for (let i = 0; i < bars; i++) {
+        let ratio = 0.08;
+        if (animated) {
+          const waveA = Math.abs(Math.sin(visPhase + i * 0.38));
+          const waveB = Math.abs(Math.cos(visPhase * 0.65 - i * 0.22));
+          ratio = 0.16 + 0.62 * (waveA * 0.65 + waveB * 0.35);
+        }
+
+        const barHeight = Math.max(6, ratio * (h - 16));
+        const x = 12 + i * barWidth;
+        const y = h - 8 - barHeight;
+        visCtx.fillRect(x + 2, y, Math.max(4, barWidth - 5), barHeight);
+      }
+    }
+
+    function drawStaticVisualizer() {
+      if (visRafId) {
+        window.cancelAnimationFrame(visRafId);
+        visRafId = null;
+      }
+      renderVisualizerBars(false);
+    }
+
+    function startVisualizer() {
+      if (visRafId) return;
+      const step = (now) => {
+        if (!audio.isPlaying || audio.isMuted || document.hidden) {
+          visRafId = null;
+          renderVisualizerBars(false);
+          return;
+        }
+        if (now - visLastDraw >= 45) {
+          visLastDraw = now;
+          visPhase += 0.14;
+          renderVisualizerBars(true);
+        }
+        visRafId = window.requestAnimationFrame(step);
+      };
+      visRafId = window.requestAnimationFrame(step);
+    }
+
     syncAudioUI({
       isPlaying: audio.isPlaying,
       isMuted: audio.isMuted,
@@ -346,49 +410,6 @@
       trackIndex: audio.trackIndex,
       track: audio.getCurrentTrack()
     });
-
-    // Audio Visualizer Loop
-    let visPhase = 0;
-    function drawVisualizer() {
-      const w = visualizerCanvas.width;
-      const h = visualizerCanvas.height;
-      visCtx.clearRect(0, 0, w, h);
-
-      const bars = 24;
-      const barWidth = (w - 24) / bars;
-      visPhase += 0.08;
-
-      for (let i = 0; i < bars; i++) {
-        let ratio = 0.08;
-        if (audio.isPlaying && !audio.isMuted) {
-          const waveA = Math.abs(Math.sin(visPhase + i * 0.38));
-          const waveB = Math.abs(Math.cos(visPhase * 0.65 - i * 0.22));
-          ratio = 0.16 + 0.62 * (waveA * 0.65 + waveB * 0.35);
-        }
-
-        const barHeight = Math.max(6, ratio * (h - 16));
-        const x = 12 + i * barWidth;
-        const y = h - 8 - barHeight;
-
-        const grad = visCtx.createLinearGradient(0, y, 0, h);
-        grad.addColorStop(0, "#ffe18d");
-        grad.addColorStop(0.6, "#f5c451");
-        grad.addColorStop(1, "#d93848");
-
-        visCtx.fillStyle = grad;
-        const rx = x + 2;
-        const rw = Math.max(4, barWidth - 5);
-        if (typeof visCtx.roundRect === "function") {
-          visCtx.beginPath();
-          visCtx.roundRect(rx, y, rw, barHeight, 4);
-          visCtx.fill();
-        } else {
-          visCtx.fillRect(rx, y, rw, barHeight);
-        }
-      }
-      window.requestAnimationFrame(drawVisualizer);
-    }
-    window.requestAnimationFrame(drawVisualizer);
 
     // Music Event Listeners
     topMuteBtn.addEventListener("click", () => audio.toggleMute());
@@ -847,6 +868,9 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         requestTvWakeLock();
+        if (audio.isPlaying && !audio.isMuted) {
+          startVisualizer();
+        }
       }
     });
 

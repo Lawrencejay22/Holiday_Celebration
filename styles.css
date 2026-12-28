@@ -1,10 +1,10 @@
 :root {
   --bg-deep: #071019;
   --bg-mid: #0c1a27;
-  --bg-card: rgba(14, 28, 42, 0.72);
-  --bg-card-strong: rgba(10, 21, 33, 0.88);
-  --border-glass: rgba(255, 224, 150, 0.18);
-  --border-soft: rgba(255, 255, 255, 0.12);
+  --bg-card: rgba(12, 24, 37, 0.92);
+  --bg-card-strong: rgba(10, 21, 33, 0.96);
+  --border-glass: rgba(255, 224, 150, 0.2);
+  --border-soft: rgba(255, 255, 255, 0.14);
 
   --text-main: #f8f6f0;
   --text-muted: #c2ccd6;
@@ -21,7 +21,7 @@
   --radius-md: 14px;
   --radius-pill: 999px;
 
-  --shadow-glow: 0 20px 55px rgba(0, 0, 0, 0.48);
+  --shadow-glow: 0 12px 28px rgba(0, 0, 0, 0.42);
   --font-display: "Cinzel", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -104,8 +104,6 @@ input {
 
 .glass-panel {
   background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-glow);
@@ -116,9 +114,7 @@ input {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(7, 16, 25, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(7, 16, 25, 0.96);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -152,8 +148,9 @@ input {
   margin-top: 8px;
   border-radius: 50% 50% 45% 45%;
   background: var(--bulb-color, #ffd166);
-  box-shadow: 0 0 12px 3px var(--bulb-glow, rgba(255, 209, 102, 0.65));
-  transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 0 8px 2px var(--bulb-glow, rgba(255, 209, 102, 0.55));
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  will-change: opacity;
   flex-shrink: 0;
 }
 
@@ -169,9 +166,8 @@ input {
 }
 
 .light-bulb.dim {
-  opacity: 0.24;
+  opacity: 0.22;
   transform: scale(0.9);
-  box-shadow: none;
 }
 
 .top-bar {
@@ -381,10 +377,9 @@ main {
 
 .hero-backdrop-glow {
   position: absolute;
-  inset: 10% 15% auto;
-  height: 280px;
-  background: radial-gradient(circle, rgba(245, 196, 81, 0.16), transparent 68%);
-  filter: blur(40px);
+  inset: 6% 12% auto;
+  height: 320px;
+  background: radial-gradient(ellipse at center, rgba(245, 196, 81, 0.16), transparent 68%);
   z-index: -1;
   pointer-events: none;
 }
@@ -1027,9 +1022,7 @@ main {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: radial-gradient(circle at 50% 45%, rgba(16, 29, 48, 0.72), rgba(4, 8, 14, 0.82));
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(4, 8, 14, 0.86);
 }
 
 .ny-overlay-card {
@@ -1037,10 +1030,10 @@ main {
   width: 100%;
   padding: clamp(28px, 5vw, 52px);
   text-align: center;
-  background: linear-gradient(155deg, rgba(22, 16, 32, 0.9), rgba(10, 22, 36, 0.92));
+  background: linear-gradient(155deg, rgba(22, 16, 32, 0.95), rgba(10, 22, 36, 0.96));
   border: 2px solid rgba(245, 196, 81, 0.65);
-  box-shadow: 0 0 80px rgba(245, 196, 81, 0.25);
-  animation: nyPopIn 0.45s ease-out;
+  box-shadow: 0 0 36px rgba(245, 196, 81, 0.22);
+  animation: nyPopIn 0.35s ease-out;
 }
 
 @keyframes nyPopIn {
@@ -1104,11 +1097,9 @@ main {
   gap: 8px;
   padding: 8px;
   border-radius: 16px;
-  background: rgba(8, 17, 28, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 17, 28, 0.95);
   border: 1px solid rgba(245, 196, 81, 0.35);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
 }
 
 .tv-scroll-btn {
