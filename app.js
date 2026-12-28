@@ -730,8 +730,8 @@
         document.title = BASE_TITLE;
       }
       minimizeCountdownBtn.innerHTML = minimized
-        ? '<span aria-hidden="true">🗖</span><span>Expand</span>'
-        : '<span aria-hidden="true">🗕</span><span>Minimize</span>';
+        ? '<span aria-hidden="true">▴</span><span>Expand</span>'
+        : '<span aria-hidden="true">▾</span><span>Minimize</span>';
     }
 
     floatCountdownBtn?.addEventListener("click", openFloatingCountdown);
@@ -797,7 +797,7 @@
       targetYearDisplay.textContent = String(displayTargetYear);
       captionYear.textContent = String(displayTargetYear);
       miniTargetYear.textContent = String(displayTargetYear);
-      countdownCaption.textContent = `Time Remaining Until January 1, ${displayTargetYear} (${tzMode === "pht" ? "PHT" : "Local"})`;
+      countdownCaption.textContent = `Countdown to Jan 1, ${displayTargetYear} (${tzMode === "pht" ? "PHT" : "Local"})`;
 
       if (isDec25) {
         seasonBadge.textContent = "🎄 Merry Christmas! Wishing Your Home Peace & Joy";

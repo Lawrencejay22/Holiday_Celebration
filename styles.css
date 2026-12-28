@@ -1,8 +1,8 @@
 :root {
   --bg-deep: #071019;
   --bg-mid: #0c1a27;
-  --bg-card: rgba(12, 24, 37, 0.92);
-  --bg-card-strong: rgba(10, 21, 33, 0.96);
+  --bg-card: rgba(11, 22, 36, 0.78);
+  --bg-card-strong: rgba(10, 21, 33, 0.92);
   --border-glass: rgba(255, 224, 150, 0.2);
   --border-soft: rgba(255, 255, 255, 0.14);
 
@@ -45,7 +45,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   background:
-    url("holiday-bg.svg") center top / cover fixed no-repeat,
+    url("holiday-bg.svg") center top / cover no-repeat,
     linear-gradient(180deg, #060d14 0%, #0b1926 48%, #071019 100%);
 }
 
@@ -447,10 +447,10 @@ main {
 
 /* Countdown */
 .countdown-card {
-  padding: clamp(20px, 3vw, 34px);
-  max-width: 980px;
+  padding: clamp(20px, 3vw, 32px);
+  max-width: 1080px;
   margin-inline: auto;
-  background: linear-gradient(160deg, rgba(16, 33, 49, 0.84), rgba(10, 20, 30, 0.9));
+  background: linear-gradient(160deg, rgba(16, 33, 49, 0.74), rgba(10, 20, 30, 0.84));
 }
 
 .countdown-header {
@@ -463,11 +463,12 @@ main {
 }
 
 .countdown-caption {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--gold-bright);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .countdown-header-actions {
@@ -572,9 +573,14 @@ main {
 .hero-cta-row {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   margin-top: 24px;
+}
+
+.hero-cta-row .btn-lg {
+  padding: 12px 18px;
+  font-size: 0.95rem;
 }
 
 /* 2. Greetings Section */
