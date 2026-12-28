@@ -8,6 +8,41 @@
   const MUSIC_DB_NAME = "Holiday2027MusicDB";
   const MUSIC_DB_VERSION = 1;
   const MUSIC_STORE_NAME = "tracks";
+  const USER_AUDIO_CACHE = "holiday-2027-user-audio";
+
+  async function requestPersistentStorage() {
+    try {
+      if (navigator.storage && typeof navigator.storage.persist === "function") {
+        await navigator.storage.persist();
+      }
+    } catch {
+      // Ignore if unsupported
+    }
+  }
+
+  async function cacheSaveAudioBlob(id, file) {
+    if (!("caches" in window)) return false;
+    const cache = await caches.open(USER_AUDIO_CACHE);
+    const req = new Request(`./__user_audio__/${encodeURIComponent(id)}`);
+    const res = new Response(file, {
+      headers: { "Content-Type": file.type || "audio/mpeg" }
+    });
+    await cache.put(req, res);
+    return true;
+  }
+
+  async function cacheGetAudioBlob(id) {
+    if (!("caches" in window)) return null;
+    const cache = await caches.open(USER_AUDIO_CACHE);
+    const res = await cache.match(`./__user_audio__/${encodeURIComponent(id)}`);
+    return res ? await res.blob() : null;
+  }
+
+  async function cacheDeleteAudioBlob(id) {
+    if (!("caches" in window)) return;
+    const cache = await caches.open(USER_AUDIO_CACHE);
+    await cache.delete(`./__user_audio__/${encodeURIComponent(id)}`);
+  }
 
   function openMusicDB() {
     return new Promise((resolve, reject) => {
@@ -111,6 +146,7 @@
       this.isMuted = true;
       this.volume = 0.7;
       this.isLoading = false;
+      this.storageNotice = "";
       this.errorMessage = "";
       this.triedFallback = false;
       this.onChange = null;
@@ -228,6 +264,7 @@
     }
 
     async initSavedTracks() {
+      await requestPersistentStorage();
       try {
         const rows = await dbGetAllTracks();
         if (!rows.length) {
@@ -238,15 +275,17 @@
         const existingIds = new Set(this.tracks.map((t) => t.id));
         let added = 0;
 
-        rows.forEach((row) => {
-          if (!row?.id || existingIds.has(row.id)) return;
+        for (const row of rows) {
+          if (!row?.id || existingIds.has(row.id)) continue;
           let blob = null;
-          if (row.buffer instanceof ArrayBuffer) {
-            blob = new Blob([row.buffer], { type: row.mimeType || "audio/mpeg" });
-          } else if (row.file instanceof Blob) {
+          if (row.file instanceof Blob) {
             blob = row.file;
+          } else if (row.buffer instanceof ArrayBuffer) {
+            blob = new Blob([row.buffer], { type: row.mimeType || "audio/mpeg" });
+          } else if (row.storedInCache) {
+            blob = await cacheGetAudioBlob(row.id).catch(() => null);
           }
-          if (!blob) return;
+          if (!blob) continue;
 
           this.tracks.push({
             id: row.id,
@@ -256,7 +295,7 @@
             url: URL.createObjectURL(blob)
           });
           added += 1;
-        });
+        }
 
         if (added > 0) {
           let startIndex = 0;
@@ -286,6 +325,7 @@
       }
       if (removed?.id) {
         dbDeleteTrack(removed.id).catch(() => {});
+        cacheDeleteAudioBlob(removed.id).catch(() => {});
         if (DEFAULT_TRACKS.some((d) => d.id === removed.id)) {
           this.deletedIds.add(removed.id);
           saveDeletedTrackIds(this.deletedIds);
@@ -326,43 +366,89 @@
       const files = Array.from(fileList || []).filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(f.name));
       if (!files.length) return 0;
 
+      await requestPersistentStorage();
+
       const firstNewIndex = this.tracks.length;
       const baseTime = Date.now();
-      const pendingSaves = [];
+      const newTracks = [];
 
       files.forEach((file, idx) => {
         const cleanTitle = file.name.replace(/\.[^.]+$/, "");
         const id = `local-${baseTime}-${idx}-${Math.random().toString(36).slice(2, 7)}`;
-        const desc = "Saved on This Device (Persists on Refresh)";
-        const badge = "Saved MP3";
-
-        this.tracks.push({
+        const track = {
           id,
           title: cleanTitle,
-          desc,
-          badge,
-          url: URL.createObjectURL(file)
-        });
-
-        pendingSaves.push(
-          file.arrayBuffer()
-            .then((buffer) =>
-              dbSaveTrack({
-                id,
-                title: cleanTitle,
-                desc,
-                badge,
-                addedAt: baseTime + idx,
-                mimeType: file.type || "audio/mpeg",
-                buffer
-              })
-            )
-            .catch(() => {})
-        );
+          desc: "Saving to this device…",
+          badge: "Saving…",
+          url: URL.createObjectURL(file),
+          _file: file,
+          _addedAt: baseTime + idx
+        };
+        this.tracks.push(track);
+        newTracks.push(track);
       });
 
+      this.storageNotice = "Saving song(s) to this device…";
       this.selectTrack(firstNewIndex, true);
-      await Promise.all(pendingSaves);
+
+      let savedCount = 0;
+      let failedCount = 0;
+
+      for (const track of newTracks) {
+        const file = track._file;
+        delete track._file;
+        let saved = false;
+
+        // 1. Store File/Blob directly in IndexedDB (streams large files without doubling RAM)
+        try {
+          await dbSaveTrack({
+            id: track.id,
+            title: track.title,
+            desc: "Saved on This Device (Persists on Refresh)",
+            badge: "Saved MP3",
+            addedAt: track._addedAt,
+            mimeType: file.type || "audio/mpeg",
+            file
+          });
+          saved = true;
+        } catch {
+          // 2. Fallback: CacheStorage + IndexedDB metadata (for WebViews that reject Blob in IDB)
+          try {
+            const cached = await cacheSaveAudioBlob(track.id, file);
+            if (cached) {
+              await dbSaveTrack({
+                id: track.id,
+                title: track.title,
+                desc: "Saved on This Device (Persists on Refresh)",
+                badge: "Saved MP3",
+                addedAt: track._addedAt,
+                mimeType: file.type || "audio/mpeg",
+                storedInCache: true
+              });
+              saved = true;
+            }
+          } catch {
+            saved = false;
+          }
+        }
+
+        if (saved) {
+          track.desc = "Saved on This Device (Persists on Refresh)";
+          track.badge = "Saved MP3";
+          savedCount += 1;
+        } else {
+          track.desc = "Session Only (File too large for this device's browser storage)";
+          track.badge = "Session Only";
+          failedCount += 1;
+        }
+      }
+
+      if (failedCount > 0) {
+        this.storageNotice = `${failedCount} file(s) exceeded this browser's storage quota and may not stay after refresh.`;
+      } else if (savedCount > 0) {
+        this.storageNotice = "";
+      }
+      this.emitChange();
       return files.length;
     }
 
@@ -616,6 +702,7 @@
           isPlaying: this.isPlaying,
           isMuted: this.isMuted,
           isLoading: this.isLoading,
+          storageNotice: this.storageNotice,
           errorMessage: this.errorMessage,
           volume: this.volume,
           trackIndex: this.trackIndex,

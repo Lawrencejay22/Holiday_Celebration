@@ -303,6 +303,8 @@
 
       if (state.errorMessage) {
         audioStatusPill.textContent = state.errorMessage;
+      } else if (state.storageNotice) {
+        audioStatusPill.textContent = state.storageNotice;
       } else if (!audio.getTracks().length) {
         audioStatusPill.textContent = "Playlist is empty";
       } else if (state.isLoading && state.isPlaying) {

@@ -924,6 +924,13 @@ main {
   font-size: 0.85rem;
 }
 
+.playlist-device-note {
+  margin: 4px 0 0;
+  color: var(--text-dim);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
 .checkbox-inline {
   display: inline-flex;
   align-items: center;
