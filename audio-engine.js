@@ -264,7 +264,7 @@
     }
 
     async initSavedTracks() {
-      await requestPersistentStorage();
+      requestPersistentStorage();
       try {
         const rows = await dbGetAllTracks();
         if (!rows.length) {
