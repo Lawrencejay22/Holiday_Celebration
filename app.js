@@ -946,6 +946,8 @@
       }
       if (window.location.protocol === "file:" && installModalStatus) {
         installModalStatus.textContent = "Automatic installation only works when opened from your hosted HTTPS site (not a local file://).";
+      } else if (installModalStatus) {
+        installModalStatus.textContent = "This TV browser does not support automatic website installation (Smart TV browsers block websites from installing apps on their own). Use your TV browser's ★ Bookmark / Add to Home button instead:";
       }
       installTvModal?.classList.remove("hidden");
     });

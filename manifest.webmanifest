@@ -3,7 +3,7 @@
   "name": "Christmas & New Year Celebration 2027",
   "short_name": "Holiday 2027",
   "description": "Festive TV & web celebration hub with animated Christmas lights, snowfall, New Year 2027 countdown, holiday music player, and midnight fireworks.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
