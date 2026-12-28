@@ -491,17 +491,33 @@
         <style>
           * { box-sizing: border-box; }
           body {
+            position: relative;
             margin: 0;
             min-height: 100vh;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 8px;
-            padding: 12px 14px;
+            gap: 10px;
+            padding: 14px 16px;
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: radial-gradient(circle at 20% 20%, #241326, #08121d 70%);
+            background: linear-gradient(180deg, #07111e 0%, #101e36 55%, #181326 100%);
             color: #f8f6f0;
-            border: 2px solid rgba(245, 196, 81, 0.55);
+            border: 2px solid rgba(245, 196, 81, 0.58);
+          }
+          .pip-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+          }
+          .top,
+          .center-stage,
+          .actions {
+            position: relative;
+            z-index: 1;
           }
           .top {
             display: flex;
@@ -515,21 +531,40 @@
             text-transform: uppercase;
           }
           .clock {
-            color: #c2ccd6;
-            font-weight: 600;
+            color: #d6e0ea;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
           }
+          .center-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 12px;
+            border-radius: 16px;
+            background: rgba(7, 15, 26, 0.68);
+            border: 1px solid rgba(245, 196, 81, 0.34);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+          }
+          .greeting-mini {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ffe18d;
+          }
           .timer {
-            font-size: 26px;
+            font-size: clamp(22px, 7vw, 34px);
             font-weight: 800;
             font-variant-numeric: tabular-nums;
             letter-spacing: 0.03em;
             text-align: center;
             color: #fff;
-            text-shadow: 0 2px 14px rgba(245, 196, 81, 0.35);
+            text-shadow: 0 2px 14px rgba(245, 196, 81, 0.45);
           }
           .timer.ny-hit {
-            font-size: 20px;
+            font-size: clamp(18px, 5.5vw, 24px);
             color: #ffe18d;
           }
           .actions {
@@ -543,9 +578,9 @@
             align-items: center;
             justify-content: center;
             gap: 5px;
-            padding: 6px 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 8px 11px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
             font-size: 12px;
             font-weight: 700;
             text-decoration: none;
@@ -564,11 +599,65 @@
         </style>
       `;
       doc.body.innerHTML = `
+        <svg class="pip-bg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="g1" cx="20%" cy="20%" r="55%">
+              <stop offset="0%" stop-color="#d93848" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#d93848" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="g2" cx="85%" cy="25%" r="55%">
+              <stop offset="0%" stop-color="#1f8a5b" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#1f8a5b" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="g3" cx="50%" cy="55%" r="60%">
+              <stop offset="0%" stop-color="#f5c451" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#f5c451" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="400" height="320" fill="url(#g1)" />
+          <rect width="400" height="320" fill="url(#g2)" />
+          <rect width="400" height="320" fill="url(#g3)" />
+          <!-- Festive string lights arc -->
+          <path d="M0,18 Q100,48 200,18 T400,18" fill="none" stroke="#244d38" stroke-width="2" opacity="0.8" />
+          <circle cx="38" cy="30" r="4" fill="#ff4d5a" />
+          <circle cx="95" cy="34" r="4" fill="#ffd166" />
+          <circle cx="152" cy="27" r="4" fill="#34d399" />
+          <circle cx="248" cy="27" r="4" fill="#60a5fa" />
+          <circle cx="305" cy="34" r="4" fill="#ff4d5a" />
+          <circle cx="362" cy="30" r="4" fill="#ffd166" />
+          <!-- Stars & sparkles -->
+          <g fill="#fff6d1" opacity="0.75">
+            <circle cx="54" cy="82" r="1.5" />
+            <circle cx="130" cy="64" r="1.2" />
+            <circle cx="275" cy="70" r="1.6" />
+            <circle cx="348" cy="94" r="1.4" />
+            <circle cx="72" cy="195" r="1.3" />
+            <circle cx="332" cy="205" r="1.7" />
+            <circle cx="200" cy="52" r="1.8" />
+          </g>
+          <!-- Stylized Christmas trees along the bottom -->
+          <g fill="#0c261d" opacity="0.92">
+            <polygon points="18,320 52,235 86,320" />
+            <polygon points="64,320 92,255 120,320" />
+            <polygon points="282,320 310,255 338,320" />
+            <polygon points="318,320 352,230 386,320" />
+          </g>
+          <!-- Tree ornaments -->
+          <circle cx="52" cy="276" r="2.6" fill="#ff4d5a" />
+          <circle cx="44" cy="296" r="2.4" fill="#ffd166" />
+          <circle cx="352" cy="274" r="2.6" fill="#ffd166" />
+          <circle cx="360" cy="294" r="2.4" fill="#ff4d5a" />
+          <circle cx="52" cy="233" r="3" fill="#ffe18d" />
+          <circle cx="352" cy="228" r="3" fill="#ffe18d" />
+        </svg>
         <div class="top">
           <span>🎆 NY <span id="pip-year">${targetYearText}</span></span>
           <span class="clock" id="pip-clock">--:--:--</span>
         </div>
-        <div class="timer" id="pip-timer">${timerText}</div>
+        <div class="center-stage">
+          <span class="greeting-mini">🎄 Merry Christmas &amp; Happy New Year</span>
+          <div class="timer" id="pip-timer">${timerText}</div>
+        </div>
         <div class="actions">
           <a class="btn btn-yt" href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">📺 TV Patrol on YouTube ↗</a>
           <button type="button" class="btn btn-celeb" id="pip-celeb-btn">🎉 2027</button>

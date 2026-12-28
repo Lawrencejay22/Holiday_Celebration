@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050b14" />
+      <stop offset="55%" stop-color="#0d1e33" />
+      <stop offset="100%" stop-color="#14182c" />
+    </linearGradient>
+    <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5c451" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#f5c451" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowRed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d93848" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#d93848" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowGreen" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1f8a5b" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#1f8a5b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)" />
+
+  <!-- Ambient Festive Bokeh Glows -->
+  <circle cx="260" cy="190" r="280" fill="url(#glowRed)" />
+  <circle cx="1320" cy="210" r="300" fill="url(#glowGreen)" />
+  <circle cx="800" cy="430" r="380" fill="url(#glowGold)" />
+
+  <!-- Soft Bokeh Lights -->
+  <g opacity="0.28">
+    <circle cx="140" cy="120" r="18" fill="#ffd166" />
+    <circle cx="340" cy="95" r="12" fill="#ff4d5a" />
+    <circle cx="520" cy="160" r="16" fill="#34d399" />
+    <circle cx="1060" cy="140" r="14" fill="#ffd166" />
+    <circle cx="1220" cy="90" r="20" fill="#60a5fa" />
+    <circle cx="1450" cy="175" r="15" fill="#ff4d5a" />
+    <circle cx="190" cy="420" r="22" fill="#60a5fa" />
+    <circle cx="1420" cy="460" r="24" fill="#ffd166" />
+  </g>
+
+  <!-- Twinkling Starfield -->
+  <g fill="#fff8dc" opacity="0.55">
+    <circle cx="95" cy="68" r="2" />
+    <circle cx="240" cy="250" r="1.8" />
+    <circle cx="430" cy="72" r="2.2" />
+    <circle cx="610" cy="110" r="1.6" />
+    <circle cx="760" cy="58" r="2.4" />
+    <circle cx="920" cy="95" r="1.8" />
+    <circle cx="1140" cy="64" r="2.2" />
+    <circle cx="1360" cy="120" r="1.7" />
+    <circle cx="1510" cy="70" r="2.3" />
+    <circle cx="680" cy="240" r="1.5" />
+    <circle cx="980" cy="220" r="1.8" />
+  </g>
+
+  <!-- Left & Right Distant Pine Tree Silhouettes -->
+  <g fill="#081520" opacity="0.88">
+    <polygon points="80,900 175,650 270,900" />
+    <polygon points="210,900 295,690 380,900" />
+    <polygon points="1220,900 1305,690 1390,900" />
+    <polygon points="1330,900 1425,640 1520,900" />
+  </g>
+
+  <!-- Subtle Holiday Garland Arcs Top -->
+  <path d="M0,26 Q400,90 800,26 T1600,26" fill="none" stroke="#183a2b" stroke-width="4" opacity="0.65" />
+  <path d="M0,840 Q800,770 1600,840 L1600,900 L0,900 Z" fill="#060d16" opacity="0.88" />
+</svg>

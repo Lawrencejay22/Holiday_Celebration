@@ -1,4 +1,4 @@
-const CACHE_NAME = "holiday-2027-v7";
+const CACHE_NAME = "holiday-2027-v8";
 const USER_AUDIO_CACHE = "holiday-2027-user-audio";
 const APP_SHELL = [
   "./",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "./visuals.js",
   "./app.js",
   "./manifest.webmanifest",
+  "./holiday-bg.svg",
   "./icon-192.png",
   "./icon-512.png",
   "./icon.svg"
