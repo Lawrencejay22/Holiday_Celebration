@@ -1,4 +1,4 @@
-const CACHE_NAME = "holiday-2027-v11";
+const CACHE_NAME = "holiday-2027-v12";
 const USER_AUDIO_CACHE = "holiday-2027-user-audio";
 const APP_SHELL = [
   "./",
@@ -41,6 +41,10 @@ self.addEventListener("fetch", (event) => {
   if (event.request.headers.has("range")) return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has("__netcheck")) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
   if (url.pathname.endsWith(".mp3")) return;
 
   event.respondWith(

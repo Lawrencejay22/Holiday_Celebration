@@ -967,8 +967,10 @@
       countdownTickTimer = window.setTimeout(() => scheduleCountdownTick(true), delay);
     }
 
-    // Online / Offline Status & Alert (both modes work seamlessly)
+    // Online / Offline Status & Alert (probes real internet instead of trusting navigator.onLine alone)
     let networkToastTimer = null;
+    let isTrulyOnline = navigator.onLine !== false;
+    let probeInFlight = false;
 
     function showNetworkAlert(isOnline) {
       if (!networkAlertToast) return;
@@ -991,34 +993,85 @@
       }, isOnline ? 6000 : 10000);
     }
 
-    function updateNetworkStatus(notifyUser = false) {
-      const isOnline = navigator.onLine !== false;
+    function applyNetworkState(online, notifyUser = false) {
+      const nextState = Boolean(online);
+      const changed = nextState !== isTrulyOnline;
+      isTrulyOnline = nextState;
+
       if (networkStatusPill && networkStatusLabel) {
-        networkStatusPill.classList.toggle("is-online", isOnline);
-        networkStatusPill.classList.toggle("is-offline", !isOnline);
-        networkStatusLabel.textContent = isOnline ? "Online" : "Offline (Ready)";
+        networkStatusPill.classList.toggle("is-online", nextState);
+        networkStatusPill.classList.toggle("is-offline", !nextState);
+        networkStatusLabel.textContent = nextState ? "Online" : "Offline (Ready)";
       }
-      if (notifyUser) {
-        showNetworkAlert(isOnline);
+      if (notifyUser || changed) {
+        showNetworkAlert(nextState);
+      }
+    }
+
+    async function checkRealConnectivity(forceNotifyOnOffline = false) {
+      if (navigator.onLine === false) {
+        applyNetworkState(false, forceNotifyOnOffline || isTrulyOnline);
+        return false;
+      }
+      if (window.location.protocol === "file:") {
+        applyNetworkState(false, forceNotifyOnOffline);
+        return false;
+      }
+      if (probeInFlight) return isTrulyOnline;
+      probeInFlight = true;
+
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 3500) : null;
+
+      try {
+        const res = await fetch(`./manifest.webmanifest?__netcheck=${Date.now()}`, {
+          method: "HEAD",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
+        const ok = Boolean(res && res.ok);
+        const wasOffline = !isTrulyOnline;
+        applyNetworkState(ok, (ok && wasOffline) || (!ok && forceNotifyOnOffline));
+        if (ok && wasOffline) {
+          syncServerTime();
+        }
+        return ok;
+      } catch {
+        applyNetworkState(false, forceNotifyOnOffline || isTrulyOnline);
+        return false;
+      } finally {
+        if (timeoutId) window.clearTimeout(timeoutId);
+        probeInFlight = false;
       }
     }
 
     window.addEventListener("online", () => {
-      updateNetworkStatus(true);
-      syncServerTime();
+      checkRealConnectivity(false);
     });
     window.addEventListener("offline", () => {
-      updateNetworkStatus(true);
+      applyNetworkState(false, true);
     });
-    networkStatusPill?.addEventListener("click", () => {
-      showNetworkAlert(navigator.onLine !== false);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        checkRealConnectivity(false);
+      }
+    });
+    networkStatusPill?.addEventListener("click", async () => {
+      const ok = await checkRealConnectivity(true);
+      showNetworkAlert(ok);
     });
     networkAlertClose?.addEventListener("click", () => {
       networkAlertToast?.classList.add("hidden");
     });
 
-    // Show alert immediately if loaded offline; quietly show Online pill when connected
-    updateNetworkStatus(navigator.onLine === false);
+    // Initial UI + real connectivity probe (catches Windows/TV Wi-Fi off even when navigator.onLine stays true)
+    applyNetworkState(navigator.onLine !== false, navigator.onLine === false);
+    checkRealConnectivity(true);
+    window.setInterval(() => {
+      if (!document.hidden) {
+        checkRealConnectivity(false);
+      }
+    }, 8000);
 
     scheduleCountdownTick(true);
     syncServerTime();
