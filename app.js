@@ -80,6 +80,13 @@
 
     const liveClockBadge = document.getElementById("live-clock-badge");
     const seasonBadge = document.getElementById("season-badge");
+    const networkStatusPill = document.getElementById("network-status-pill");
+    const networkStatusLabel = document.getElementById("network-status-label");
+    const networkAlertToast = document.getElementById("network-alert-toast");
+    const networkAlertIcon = document.getElementById("network-alert-icon");
+    const networkAlertTitle = document.getElementById("network-alert-title");
+    const networkAlertDesc = document.getElementById("network-alert-desc");
+    const networkAlertClose = document.getElementById("network-alert-close");
     const targetYearDisplay = document.getElementById("target-year-display");
     const captionYear = document.getElementById("caption-year");
     const celebrationYear = document.getElementById("celebration-year");
@@ -959,6 +966,59 @@
       const delay = 1000 - msIntoSecond + 15;
       countdownTickTimer = window.setTimeout(() => scheduleCountdownTick(true), delay);
     }
+
+    // Online / Offline Status & Alert (both modes work seamlessly)
+    let networkToastTimer = null;
+
+    function showNetworkAlert(isOnline) {
+      if (!networkAlertToast) return;
+      if (networkToastTimer) {
+        window.clearTimeout(networkToastTimer);
+        networkToastTimer = null;
+      }
+      networkAlertToast.classList.toggle("is-offline", !isOnline);
+      networkAlertIcon.textContent = isOnline ? "🟢" : "🟠";
+      networkAlertTitle.textContent = isOnline
+        ? "Online Mode — Connected"
+        : "Offline Mode — Still Working";
+      networkAlertDesc.textContent = isOnline
+        ? "Internet connected. Countdown synced & TV Patrol on YouTube is ready."
+        : "No internet, but Countdown, Lights, Snow, Fireworks & Saved MP3s keep working.";
+      networkAlertToast.classList.remove("hidden");
+
+      networkToastTimer = window.setTimeout(() => {
+        networkAlertToast.classList.add("hidden");
+      }, isOnline ? 6000 : 10000);
+    }
+
+    function updateNetworkStatus(notifyUser = false) {
+      const isOnline = navigator.onLine !== false;
+      if (networkStatusPill && networkStatusLabel) {
+        networkStatusPill.classList.toggle("is-online", isOnline);
+        networkStatusPill.classList.toggle("is-offline", !isOnline);
+        networkStatusLabel.textContent = isOnline ? "Online" : "Offline (Ready)";
+      }
+      if (notifyUser) {
+        showNetworkAlert(isOnline);
+      }
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkStatus(true);
+      syncServerTime();
+    });
+    window.addEventListener("offline", () => {
+      updateNetworkStatus(true);
+    });
+    networkStatusPill?.addEventListener("click", () => {
+      showNetworkAlert(navigator.onLine !== false);
+    });
+    networkAlertClose?.addEventListener("click", () => {
+      networkAlertToast?.classList.add("hidden");
+    });
+
+    // Show alert immediately if loaded offline; quietly show Online pill when connected
+    updateNetworkStatus(navigator.onLine === false);
 
     scheduleCountdownTick(true);
     syncServerTime();

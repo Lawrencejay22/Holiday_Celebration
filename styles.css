@@ -413,6 +413,78 @@ main {
   color: var(--gold-bright);
 }
 
+.badge-network {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.badge-network .net-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.badge-network.is-online {
+  background: rgba(31, 138, 91, 0.22);
+  border: 1px solid rgba(52, 195, 133, 0.55);
+  color: #b7ffdf;
+}
+
+.badge-network.is-online .net-dot {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.badge-network.is-offline {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 196, 81, 0.65);
+  color: #ffe8ad;
+}
+
+.badge-network.is-offline .net-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 8px #fbbf24;
+}
+
+.network-alert-toast {
+  position: fixed;
+  top: 96px;
+  right: 20px;
+  z-index: 65;
+  max-width: min(440px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(8, 17, 28, 0.96);
+  border: 1px solid rgba(52, 195, 133, 0.55);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58);
+}
+
+.network-alert-toast.is-offline {
+  border-color: rgba(245, 196, 81, 0.72);
+}
+
+.network-alert-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.network-alert-copy {
+  display: grid;
+  gap: 2px;
+  font-size: 0.86rem;
+}
+
+.network-alert-copy strong {
+  color: #fff;
+}
+
+.network-alert-copy span {
+  color: var(--text-muted);
+}
+
 .hero-title {
   margin: 0 auto;
   max-width: 920px;

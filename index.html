@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Christmas and New Year celebration hub with animated lights, snow, fireworks, countdown timer, original festive music player, and official TV Patrol live news." />
+  <meta name="description"
+    content="Christmas and New Year celebration hub with animated lights, snow, fireworks, countdown timer, original festive music player, and official TV Patrol live news." />
   <meta name="theme-color" content="#09131c" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Christmas &amp; New Year Celebration | Festive TV &amp; Web Hub</title>
@@ -13,9 +15,12 @@
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <!-- Global Ambient Snowfall Layer -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -41,22 +46,26 @@
       </div>
 
       <div class="top-actions">
-        <button id="top-mute-btn" class="btn btn-pill btn-mute" type="button" aria-pressed="true" title="Mute or unmute background music (Shortcut: M)">
+        <button id="top-mute-btn" class="btn btn-pill btn-mute" type="button" aria-pressed="true"
+          title="Mute or unmute background music (Shortcut: M)">
           <span class="icon" id="top-mute-icon" aria-hidden="true">🔇</span>
           <span id="top-mute-label">Unmute Music</span>
         </button>
 
-        <button id="lights-mode-btn" class="btn btn-pill btn-ghost" type="button" title="Cycle Christmas lights pattern">
+        <button id="lights-mode-btn" class="btn btn-pill btn-ghost" type="button"
+          title="Cycle Christmas lights pattern">
           <span aria-hidden="true">💡</span>
           <span id="lights-mode-label">Twinkle</span>
         </button>
 
-        <button id="snow-toggle-btn" class="btn btn-pill btn-ghost" type="button" aria-pressed="true" title="Toggle falling snow">
+        <button id="snow-toggle-btn" class="btn btn-pill btn-ghost" type="button" aria-pressed="true"
+          title="Toggle falling snow">
           <span aria-hidden="true">❄️</span>
           <span>Snow</span>
         </button>
 
-        <button id="install-tv-btn" class="btn btn-pill btn-gold" type="button" title="Install app or add to your Smart TV">
+        <button id="install-tv-btn" class="btn btn-pill btn-gold" type="button"
+          title="Install app or add to your Smart TV">
           <span aria-hidden="true">📲</span>
           <span id="install-tv-label">Install on TV</span>
         </button>
@@ -72,31 +81,41 @@
       <div class="hero-badges">
         <span class="pill-badge badge-crimson" id="season-badge">🎄 Merry Christmas &amp; Happy New Year</span>
         <span class="pill-badge badge-glass" id="live-clock-badge">Loading local time…</span>
+        <button type="button" class="pill-badge badge-network is-online" id="network-status-pill" title="Connection status (works both Online and Offline)">
+          <span class="net-dot" aria-hidden="true"></span>
+          <span id="network-status-label">Online</span>
+        </button>
       </div>
 
       <h1 class="hero-title">
         Celebrate the <span class="gold-shimmer">Holiday Season</span>
-        <span class="hero-subtitle-line" id="hero-target-heading">Countdown to New Year <span id="target-year-display">2027</span></span>
+        <span class="hero-subtitle-line" id="hero-target-heading">Countdown to New Year <span
+            id="target-year-display">2027</span></span>
       </h1>
 
       <p class="hero-lead">
-        Warm lights, gentle snow, original festive chimes, fireworks with sound, and quick access to TV Patrol on YouTube — built for big-screen TVs, desktops, and phones.
+        Warm lights, gentle snow, original festive chimes, fireworks with sound, and quick access to TV Patrol on
+        YouTube — built for big-screen TVs, desktops, and phones.
       </p>
 
       <!-- Countdown Grid -->
-      <div class="countdown-card glass-panel" id="countdown-card" role="timer" aria-live="polite" aria-label="New Year countdown timer">
+      <div class="countdown-card glass-panel" id="countdown-card" role="timer" aria-live="polite"
+        aria-label="New Year countdown timer">
         <div class="countdown-header">
-          <span id="countdown-caption" class="countdown-caption">Countdown to Jan 1, <span id="caption-year">2027</span></span>
+          <span id="countdown-caption" class="countdown-caption">Countdown to Jan 1, <span
+              id="caption-year">2027</span></span>
           <div class="countdown-header-actions">
             <div class="tz-toggle" role="group" aria-label="Timezone selection">
               <button type="button" class="tz-btn" data-tz="local" id="tz-local-btn">Device Time</button>
               <button type="button" class="tz-btn active" data-tz="pht" id="tz-pht-btn">Manila (PHT)</button>
             </div>
-            <button type="button" class="btn btn-sm btn-gold" id="float-countdown-btn" title="Open an always-on-top mini countdown window that stays visible over YouTube">
+            <button type="button" class="btn btn-sm btn-gold" id="float-countdown-btn"
+              title="Open an always-on-top mini countdown window that stays visible over YouTube">
               <span aria-hidden="true">📌</span>
               <span>Float Over YouTube</span>
             </button>
-            <button type="button" class="btn btn-sm btn-glass" id="minimize-countdown-btn" title="Minimize countdown on this page">
+            <button type="button" class="btn btn-sm btn-glass" id="minimize-countdown-btn"
+              title="Minimize countdown on this page">
               <span aria-hidden="true">▾</span>
               <span>Minimize</span>
             </button>
@@ -139,11 +158,13 @@
               <span aria-hidden="true">🎆</span>
               <span id="preview-celebration-label">HAPPY NEW YEAR 2027</span>
             </button>
-            <button type="button" class="btn btn-glass btn-lg" id="test-countdown-btn" title="Run a 5-second countdown to test automatic midnight celebration on your TV">
+            <button type="button" class="btn btn-glass btn-lg" id="test-countdown-btn"
+              title="Run a 5-second countdown to test automatic midnight celebration on your TV">
               <span aria-hidden="true">⏱️</span>
               <span>Test 5s Countdown</span>
             </button>
-            <a href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer" class="btn btn-glass btn-lg" id="hero-tv-patrol-link">
+            <a href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer"
+              class="btn btn-glass btn-lg" id="hero-tv-patrol-link">
               <span aria-hidden="true">📺</span>
               <span>TV Patrol on YouTube ↗</span>
             </a>
@@ -165,7 +186,8 @@
           <span class="card-tag">December 25</span>
           <h3>Merry Christmas</h3>
           <p class="greeting-message">
-            May your home be filled with the warmth of candlelight, laughter around the table, timeless carols, and moments of gratitude with everyone you love.
+            May your home be filled with the warmth of candlelight, laughter around the table, timeless carols, and
+            moments of gratitude with everyone you love.
           </p>
           <p class="greeting-filipino">Maligayang Pasko sa inyong lahat!</p>
         </article>
@@ -175,7 +197,8 @@
           <span class="card-tag">January 1</span>
           <h3>Happy New Year</h3>
           <p class="greeting-message">
-            As the midnight sky lights up, here is to fresh beginnings, good health, shared prosperity, and bright adventures in the year ahead.
+            As the midnight sky lights up, here is to fresh beginnings, good health, shared prosperity, and bright
+            adventures in the year ahead.
           </p>
           <p class="greeting-filipino">Manigong Bagong Taon!</p>
         </article>
@@ -189,13 +212,8 @@
         </div>
         <form id="family-form" class="family-form">
           <label for="family-name-input" class="sr-only">Customize greeting signature for your TV</label>
-          <input
-            id="family-name-input"
-            type="text"
-            maxlength="70"
-            placeholder="e.g., Warm wishes from the Santos Family"
-            autocomplete="off"
-          />
+          <input id="family-name-input" type="text" maxlength="70"
+            placeholder="e.g., Warm wishes from the Santos Family" autocomplete="off" />
           <button type="submit" class="btn btn-gold">Update TV Card</button>
         </form>
       </div>
@@ -234,7 +252,8 @@
         <span class="section-kicker">Your Own Holiday Music</span>
         <h2>Festive Holiday Music Player</h2>
         <p class="section-sub">
-          Click <strong>Add Own MP3s</strong> to load your favorite Christmas &amp; New Year songs from your computer, phone, or USB drive.
+          Click <strong>Add Own MP3s</strong> to load your favorite Christmas &amp; New Year songs from your computer,
+          phone, or USB drive.
         </p>
       </div>
 
@@ -247,7 +266,8 @@
           </div>
 
           <div class="track-meta">
-            <span class="track-status" id="audio-status-pill">Paused (Muted by default for browser autoplay rules)</span>
+            <span class="track-status" id="audio-status-pill">Paused (Muted by default for browser autoplay
+              rules)</span>
             <h3 id="current-track-title">CHRISTMAS REMIX NONSTOP DISCO 2026</h3>
             <p id="current-track-desc">Nonstop Christmas Disco Remix (Built-in for TV &amp; Web)</p>
           </div>
@@ -263,13 +283,17 @@
           </div>
 
           <div class="player-controls">
-            <button type="button" class="btn btn-glass btn-icon" id="prev-track-btn" title="Previous track" aria-label="Previous track">⏮</button>
-            <button type="button" class="btn btn-gold btn-play-main" id="play-pause-btn" title="Play or pause music (Shortcut: Space)">
+            <button type="button" class="btn btn-glass btn-icon" id="prev-track-btn" title="Previous track"
+              aria-label="Previous track">⏮</button>
+            <button type="button" class="btn btn-gold btn-play-main" id="play-pause-btn"
+              title="Play or pause music (Shortcut: Space)">
               <span id="play-pause-icon" aria-hidden="true">▶</span>
               <span id="play-pause-label">Play Music</span>
             </button>
-            <button type="button" class="btn btn-glass btn-icon" id="next-track-btn" title="Next track" aria-label="Next track">⏭</button>
-            <button type="button" class="btn btn-glass" id="player-mute-btn" aria-pressed="true" title="Mute or unmute (Shortcut: M)">
+            <button type="button" class="btn btn-glass btn-icon" id="next-track-btn" title="Next track"
+              aria-label="Next track">⏭</button>
+            <button type="button" class="btn btn-glass" id="player-mute-btn" aria-pressed="true"
+              title="Mute or unmute (Shortcut: M)">
               <span id="player-mute-icon" aria-hidden="true">🔇</span>
               <span id="player-mute-label">Muted</span>
             </button>
@@ -285,7 +309,8 @@
           <div class="playlist-header">
             <span>Holiday Playlist</span>
             <div class="playlist-actions">
-              <button type="button" class="btn btn-sm btn-glass" id="upload-audio-btn" title="Add MP3/WAV/M4A files from your device">
+              <button type="button" class="btn btn-sm btn-glass" id="upload-audio-btn"
+                title="Add MP3/WAV/M4A files from your device">
                 📂 Add Own MP3s
               </button>
               <input type="file" id="custom-audio-input" accept="audio/*" multiple class="sr-only" />
@@ -297,7 +322,8 @@
           </label>
           <ul class="track-list" id="track-list" role="listbox" aria-label="Holiday music tracks"></ul>
           <p class="playlist-device-note">
-            Saved per device: songs added on your laptop stay in your laptop's browser. To play songs on your TV across refreshes, add the MP3s directly on the TV (e.g. from USB storage).
+            Saved per device: songs added on your laptop stay in your laptop's browser. To play songs on your TV across
+            refreshes, add the MP3s directly on the TV (e.g. from USB storage).
           </p>
         </div>
       </div>
@@ -309,16 +335,20 @@
         <span class="section-kicker">Interactive Sky Show With Sound</span>
         <h2>HAPPY NEW YEAR <span class="gold-text">2027</span> Fireworks</h2>
         <p class="section-sub">
-          Manual fireworks mode is active — click or tap the night sky to launch fireworks with boom &amp; crackle audio. Automatic fireworks start when the countdown finishes.
+          Manual fireworks mode is active — click or tap the night sky to launch fireworks with boom &amp; crackle
+          audio. Automatic fireworks start when the countdown finishes.
         </p>
       </div>
 
       <div class="fireworks-stage glass-panel">
         <div class="fireworks-controls">
           <button type="button" class="btn btn-gold" id="launch-burst-btn">🎆 Launch Finale Salvo</button>
-          <button type="button" class="btn btn-glass active" id="fireworks-sound-btn" aria-pressed="true">🔊 Firework Sound: ON</button>
-          <button type="button" class="btn btn-glass" id="auto-fireworks-btn" aria-pressed="false">✨ Auto Show: OFF</button>
-          <button type="button" class="btn btn-crimson" id="fullscreen-fireworks-btn">🎉 HAPPY NEW YEAR 2027 Show</button>
+          <button type="button" class="btn btn-glass active" id="fireworks-sound-btn" aria-pressed="true">🔊 Firework
+            Sound: ON</button>
+          <button type="button" class="btn btn-glass" id="auto-fireworks-btn" aria-pressed="false">✨ Auto Show:
+            OFF</button>
+          <button type="button" class="btn btn-crimson" id="fullscreen-fireworks-btn">🎉 HAPPY NEW YEAR 2027
+            Show</button>
         </div>
 
         <div class="fireworks-canvas-wrap">
@@ -330,31 +360,50 @@
     </section>
   </main>
 
+  <!-- Online / Offline Alert Toast (Both modes keep working) -->
+  <div id="network-alert-toast" class="network-alert-toast glass-panel hidden" role="status" aria-live="polite">
+    <span class="network-alert-icon" id="network-alert-icon" aria-hidden="true">🟢</span>
+    <div class="network-alert-copy">
+      <strong id="network-alert-title">Online Mode</strong>
+      <span id="network-alert-desc">All features ready, including TV Patrol on YouTube.</span>
+    </div>
+    <button type="button" class="btn btn-glass btn-sm" id="network-alert-close" aria-label="Dismiss network alert">✕</button>
+  </div>
+
   <!-- TV Up / Down Scroll Controls -->
   <div id="tv-scroll-dock" class="tv-scroll-dock" role="region" aria-label="TV page scroll controls">
-    <button type="button" class="btn btn-glass tv-scroll-btn" id="scroll-up-btn" title="Scroll Up on TV" aria-label="Scroll up">
+    <button type="button" class="btn btn-glass tv-scroll-btn" id="scroll-up-btn" title="Scroll Up on TV"
+      aria-label="Scroll up">
       ⬆ Up
     </button>
-    <button type="button" class="btn btn-gold tv-scroll-btn" id="scroll-down-btn" title="Scroll Down on TV" aria-label="Scroll down">
+    <button type="button" class="btn btn-gold tv-scroll-btn" id="scroll-down-btn" title="Scroll Down on TV"
+      aria-label="Scroll down">
       ⬇ Down
     </button>
   </div>
 
   <!-- Install on TV Modal Guide (No URL pasting needed) -->
-  <div id="install-tv-modal" class="ny-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="install-tv-title">
+  <div id="install-tv-modal" class="ny-overlay hidden" role="dialog" aria-modal="true"
+    aria-labelledby="install-tv-title">
     <div class="install-modal-card glass-panel">
       <div class="install-modal-header">
         <h2 id="install-tv-title">📲 Install on Your Smart TV</h2>
-        <button type="button" class="btn btn-glass btn-sm" id="close-install-modal-btn" aria-label="Close install guide">✕</button>
+        <button type="button" class="btn btn-glass btn-sm" id="close-install-modal-btn"
+          aria-label="Close install guide">✕</button>
       </div>
       <p class="install-modal-lead" id="install-modal-status">
-        Your current TV browser does not support automatic one-click web app installation (Smart TV browsers block websites from installing apps directly). You can still save it on your TV without typing a URL:
+        Your current TV browser does not support automatic one-click web app installation (Smart TV browsers block
+        websites from installing apps directly). You can still save it on your TV without typing a URL:
       </p>
 
       <ol class="install-steps">
-        <li><strong>Samsung / LG / TV Browser:</strong> Press the <strong>★ Star / Bookmark / Add to Home</strong> button on your TV browser's top bar to pin this page to your TV home screen or favorites.</li>
-        <li><strong>Android TV / Google TV:</strong> Open this page in <strong>TV Bro</strong> / <strong>BrowseHere</strong> and bookmark it, or install from your laptop/phone Chrome (<code>⋮</code> → <strong>Cast…</strong>) to display it on your TV.</li>
-        <li><strong>Already on Laptop / Phone Chrome or Edge:</strong> If <strong>Install App Now</strong> appears below, click it to install automatically.</li>
+        <li><strong>Samsung / LG / TV Browser:</strong> Press the <strong>★ Star / Bookmark / Add to Home</strong>
+          button on your TV browser's top bar to pin this page to your TV home screen or favorites.</li>
+        <li><strong>Android TV / Google TV:</strong> Open this page in <strong>TV Bro</strong> /
+          <strong>BrowseHere</strong> and bookmark it, or install from your laptop/phone Chrome (<code>⋮</code> →
+          <strong>Cast…</strong>) to display it on your TV.</li>
+        <li><strong>Already on Laptop / Phone Chrome or Edge:</strong> If <strong>Install App Now</strong> appears
+          below, click it to install automatically.</li>
       </ol>
 
       <div class="install-modal-actions">
@@ -365,16 +414,19 @@
   </div>
 
   <!-- Minimized Floating Countdown Dock (for watching TV Patrol on YouTube alongside countdown) -->
-  <aside id="mini-countdown-dock" class="mini-countdown-dock glass-panel hidden" aria-label="Minimized New Year countdown">
+  <aside id="mini-countdown-dock" class="mini-countdown-dock glass-panel hidden"
+    aria-label="Minimized New Year countdown">
     <div class="mini-cd-left">
       <span class="mini-cd-title">🎆 NY <span id="mini-target-year">2027</span></span>
       <span class="mini-cd-timer" id="mini-cd-readout">00d : 00h : 00m : 00s</span>
     </div>
     <div class="mini-cd-actions">
-      <button type="button" class="btn btn-glass btn-sm" id="mini-float-btn" title="Pop out always-on-top countdown over YouTube">
+      <button type="button" class="btn btn-glass btn-sm" id="mini-float-btn"
+        title="Pop out always-on-top countdown over YouTube">
         📌 Float Over YouTube
       </button>
-      <a class="btn btn-crimson btn-sm" id="mini-tv-patrol-link" href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-crimson btn-sm" id="mini-tv-patrol-link" href="https://www.youtube.com/@abscbnnews/live"
+        target="_blank" rel="noopener noreferrer">
         📺 TV Patrol on YouTube ↗
       </a>
       <button type="button" class="btn btn-gold btn-sm" id="expand-countdown-btn" title="Restore full countdown">
@@ -384,7 +436,8 @@
   </aside>
 
   <!-- Fullscreen HAPPY NEW YEAR 2027 Celebration Overlay -->
-  <div id="new-year-2027-overlay" class="ny-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ny-overlay-title">
+  <div id="new-year-2027-overlay" class="ny-overlay hidden" role="dialog" aria-modal="true"
+    aria-labelledby="ny-overlay-title">
     <div class="ny-overlay-card glass-panel">
       <span class="ny-overlay-kicker">🥂 Welcome the New Year 🥂</span>
       <h2 id="ny-overlay-title" class="ny-overlay-heading">
@@ -407,24 +460,30 @@
       <div>
         <h4>Holiday Celebration Hub</h4>
         <p>
-          Designed for big-screen TVs, desktops, and mobile phones. Shortcuts: <kbd>M</kbd> Mute/Unmute Music, <kbd>Space</kbd> Play/Pause Music, plus on-screen <strong>Up / Down</strong> TV buttons.
+          Designed for big-screen TVs, desktops, and mobile phones. Shortcuts: <kbd>M</kbd> Mute/Unmute Music,
+          <kbd>Space</kbd> Play/Pause Music, plus on-screen <strong>Up / Down</strong> TV buttons.
         </p>
       </div>
       <div>
         <h4>Music &amp; Audio Credits</h4>
         <p>
-          Play your own local MP3, WAV, OGG, or M4A holiday songs directly in your browser without uploading to any server. Firework sound effects are synthesized via Web Audio.
+          Play your own local MP3, WAV, OGG, or M4A holiday songs directly in your browser without uploading to any
+          server. Firework sound effects are synthesized via Web Audio.
         </p>
       </div>
       <div>
         <h4>TV Patrol on YouTube</h4>
         <p>
-          Watch official ABS-CBN News &amp; TV Patrol broadcasts directly on YouTube via <a href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">@abscbnnews/live ↗</a>, <a href="https://news.abs-cbn.com" target="_blank" rel="noopener noreferrer">news.abs-cbn.com</a>, or <a href="https://www.iwant.ph" target="_blank" rel="noopener noreferrer">iwant.ph</a>.
+          Watch official ABS-CBN News &amp; TV Patrol broadcasts directly on YouTube via <a
+            href="https://www.youtube.com/@abscbnnews/live" target="_blank" rel="noopener noreferrer">@abscbnnews/live
+            ↗</a>, <a href="https://news.abs-cbn.com" target="_blank" rel="noopener noreferrer">news.abs-cbn.com</a>, or
+          <a href="https://www.iwant.ph" target="_blank" rel="noopener noreferrer">iwant.ph</a>.
         </p>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© <span id="footer-year">2026</span> Christmas &amp; New Year Celebration Website. Built with plain HTML, CSS &amp; JavaScript.</span>
+      <span>© <span id="footer-year">2026</span> Christmas &amp; New Year Celebration Website. Built with plain HTML,
+        CSS &amp; JavaScript.</span>
     </div>
   </footer>
 
@@ -432,4 +491,5 @@
   <script src="visuals.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

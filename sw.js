@@ -1,4 +1,4 @@
-const CACHE_NAME = "holiday-2027-v10";
+const CACHE_NAME = "holiday-2027-v11";
 const USER_AUDIO_CACHE = "holiday-2027-user-audio";
 const APP_SHELL = [
   "./",
@@ -16,7 +16,9 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(APP_SHELL.map((asset) => cache.add(asset)))
+    )
   );
   self.skipWaiting();
 });
@@ -50,6 +52,13 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === "navigate") {
+          return caches.match("./index.html") || caches.match("./");
+        }
+        return Response.error();
+      })
   );
 });

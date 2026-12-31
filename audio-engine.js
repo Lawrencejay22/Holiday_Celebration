@@ -228,7 +228,9 @@
         }
         this.isLoading = false;
         this.isPlaying = false;
-        this.errorMessage = "Stream unavailable offline — connect to Wi-Fi or load your own MP3 files.";
+        this.errorMessage = navigator.onLine === false
+          ? "Offline Mode — click Add Own MP3s (saved on this device) or reconnect Wi-Fi."
+          : "Audio unavailable — connect to Wi-Fi or load your own MP3 files.";
         this.emitChange();
       });
     }
