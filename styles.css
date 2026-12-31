@@ -606,6 +606,10 @@ main {
   background: rgba(217, 56, 72, 0.09);
 }
 
+.time-box-seconds .time-value {
+  transition: opacity 0.25s ease;
+}
+
 .time-value {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;

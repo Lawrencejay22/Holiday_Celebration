@@ -1,4 +1,4 @@
-const CACHE_NAME = "holiday-2027-v12";
+const CACHE_NAME = "holiday-2027-v13";
 const USER_AUDIO_CACHE = "holiday-2027-user-audio";
 const APP_SHELL = [
   "./",

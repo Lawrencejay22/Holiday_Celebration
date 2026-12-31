@@ -109,6 +109,11 @@
               <button type="button" class="tz-btn" data-tz="local" id="tz-local-btn">Device Time</button>
               <button type="button" class="tz-btn active" data-tz="pht" id="tz-pht-btn">Manila (PHT)</button>
             </div>
+            <div class="tz-toggle time-nudge-group" role="group" aria-label="Fine tune countdown seconds">
+              <button type="button" class="tz-btn" id="nudge-slower-btn" title="Make countdown 1 second slower (add 1s)">+1s Slow</button>
+              <button type="button" class="tz-btn active" id="nudge-reset-btn" title="Reset countdown offset to synced time">0s</button>
+              <button type="button" class="tz-btn" id="nudge-faster-btn" title="Make countdown 1 second faster (subtract 1s)">-1s Fast</button>
+            </div>
             <button type="button" class="btn btn-sm btn-gold" id="float-countdown-btn"
               title="Open an always-on-top mini countdown window that stays visible over YouTube">
               <span aria-hidden="true">📌</span>

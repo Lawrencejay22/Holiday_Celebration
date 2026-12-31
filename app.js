@@ -3,7 +3,8 @@
 
   const STORAGE_KEYS = {
     familySignature: "holiday_tv_family_signature",
-    tzMode: "holiday_tv_tz_mode"
+    tzMode: "holiday_tv_tz_mode",
+    nudgeSec: "holiday_tv_nudge_sec"
   };
 
   function pad2(num) {
@@ -96,7 +97,10 @@
     const cdMinutes = document.getElementById("cd-minutes");
     const cdSeconds = document.getElementById("cd-seconds");
     const midnightBanner = document.getElementById("midnight-banner");
-    const tzButtons = document.querySelectorAll(".tz-btn");
+    const tzButtons = document.querySelectorAll(".tz-btn[data-tz]");
+    const nudgeSlowerBtn = document.getElementById("nudge-slower-btn");
+    const nudgeResetBtn = document.getElementById("nudge-reset-btn");
+    const nudgeFasterBtn = document.getElementById("nudge-faster-btn");
 
     const countdownCard = document.getElementById("countdown-card");
     const countdownBody = document.getElementById("countdown-body");
@@ -442,21 +446,57 @@
 
     // 4. Countdown & Clocks (aligned to exact second ticks + Manila PHT default like timeanddate p0=145)
     let tzMode = localStorage.getItem(STORAGE_KEYS.tzMode) === "local" ? "local" : "pht";
+    let manualNudgeSec = Number(localStorage.getItem(STORAGE_KEYS.nudgeSec) || "0");
+    if (!Number.isFinite(manualNudgeSec)) manualNudgeSec = 0;
     let clockOffsetMs = 0;
     let midnightCelebratedYear = null;
     let lastTotalSeconds = null;
     let testCountdownTargetMs = null;
     let countdownTickTimer = null;
 
+    // Slight 350ms lag guard so the countdown never ticks slightly early ahead of timeanddate.com
+    const SLIGHT_SLOW_GUARD_MS = 350;
+
     function getCorrectedNowMs() {
-      return Date.now() + clockOffsetMs;
+      return Date.now() + clockOffsetMs - (manualNudgeSec * 1000) - SLIGHT_SLOW_GUARD_MS;
     }
+
+    function syncNudgeUI() {
+      if (!nudgeResetBtn) return;
+      nudgeResetBtn.textContent = manualNudgeSec === 0
+        ? "0s"
+        : manualNudgeSec > 0
+          ? `+${manualNudgeSec}s`
+          : `${manualNudgeSec}s`;
+    }
+    syncNudgeUI();
+
+    nudgeSlowerBtn?.addEventListener("click", () => {
+      manualNudgeSec += 1;
+      localStorage.setItem(STORAGE_KEYS.nudgeSec, String(manualNudgeSec));
+      syncNudgeUI();
+      scheduleCountdownTick(true);
+    });
+
+    nudgeResetBtn?.addEventListener("click", () => {
+      manualNudgeSec = 0;
+      localStorage.setItem(STORAGE_KEYS.nudgeSec, "0");
+      syncNudgeUI();
+      scheduleCountdownTick(true);
+    });
+
+    nudgeFasterBtn?.addEventListener("click", () => {
+      manualNudgeSec -= 1;
+      localStorage.setItem(STORAGE_KEYS.nudgeSec, String(manualNudgeSec));
+      syncNudgeUI();
+      scheduleCountdownTick(true);
+    });
 
     async function syncServerTime() {
       if (window.location.protocol === "file:") return;
       try {
         const t0 = Date.now();
-        const res = await fetch("./manifest.webmanifest", { method: "HEAD", cache: "no-store" });
+        const res = await fetch(`./manifest.webmanifest?__netcheck=${t0}`, { method: "HEAD", cache: "no-store" });
         const t1 = Date.now();
         const dateHeader = res.headers.get("Date");
         if (!dateHeader) return;
@@ -465,8 +505,7 @@
         const rtt = t1 - t0;
         const estimatedServerMs = serverMs + 500 + Math.round(rtt / 2);
         const drift = estimatedServerMs - t1;
-        // Only apply offset if device/TV clock is off by more than 1.5s
-        if (Math.abs(drift) > 1500) {
+        if (Math.abs(drift) > 400) {
           clockOffsetMs = drift;
           scheduleCountdownTick(true);
         }
