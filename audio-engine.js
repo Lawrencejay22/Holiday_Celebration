@@ -159,6 +159,7 @@
       this.triedFallback = false;
       this.mediaUnlocked = false;
       this._priming = false;
+      this._userPlayIntent = false;
       this.onChange = null;
       this.onProgress = null;
 
@@ -267,9 +268,17 @@
       this.triedFallback = false;
       this.errorMessage = "";
       const track = this.getCurrentTrack();
-      if (track && this.audioEl.src !== track.url) {
-        this.audioEl.src = track.url;
-        this.audioEl.load();
+      if (track) {
+        let resolvedUrl = track.url;
+        try {
+          resolvedUrl = new URL(track.url, window.location.href).href;
+        } catch {
+          // Keep raw url
+        }
+        if (this.audioEl.src !== resolvedUrl || this.audioEl.error) {
+          this.audioEl.src = track.url;
+          this.audioEl.load();
+        }
       }
       try {
         if (track?.id) localStorage.setItem(LAST_TRACK_KEY, track.id);
@@ -484,19 +493,22 @@
         this.emitChange();
         return false;
       }
-      if (!this.audioEl.src) {
+      this._userPlayIntent = true;
+      if (!this.audioEl.src || this.audioEl.error) {
         this.loadTrackSource(this.trackIndex);
       }
       this.syncMediaSettings();
       try {
         await this.audioEl.play();
         this.isPlaying = true;
+        this.mediaUnlocked = true;
         this.errorMessage = "";
         this.emitChange();
         return true;
       } catch (err) {
         this.isPlaying = false;
         if (err && err.name === "NotAllowedError") {
+          this._userPlayIntent = false;
           this.errorMessage = "Click Play Music or Unmute to allow audio playback.";
         }
         this.emitChange();
@@ -505,6 +517,7 @@
     }
 
     pause() {
+      this._userPlayIntent = false;
       this.audioEl.pause();
       this.isPlaying = false;
       this.emitChange();
@@ -574,6 +587,7 @@
 
     async playCountdownCelebrationMusic(preferAuld = true) {
       if (!this.tracks.length) return false;
+      this._userPlayIntent = true;
       if (preferAuld && this.selectTrackById("auld-lang-syne", true)) {
         return true;
       }
@@ -621,16 +635,19 @@
     }
 
     async unlockMediaElement() {
-      if (this.mediaUnlocked || this.isPlaying || !this.audioEl.paused || !this.audioEl.src) {
+      if (this._userPlayIntent || this.mediaUnlocked || this.isPlaying || !this.audioEl.paused || !this.audioEl.src) {
         return;
       }
       this._priming = true;
       try {
         this.audioEl.muted = true;
         await this.audioEl.play();
+        this.mediaUnlocked = true;
+        if (this._userPlayIntent) {
+          return;
+        }
         this.audioEl.pause();
         this.audioEl.currentTime = 0;
-        this.mediaUnlocked = true;
       } catch {
         // Ignore if not yet allowed
       } finally {
@@ -639,7 +656,7 @@
       }
     }
 
-    async unlockAudio() {
+    async unlockAudio(skipMediaPrime = false) {
       let ctxOk = false;
       if (this.ensureContext()) {
         if (this.ctx.state === "suspended") {
@@ -647,7 +664,9 @@
         }
         ctxOk = true;
       }
-      await this.unlockMediaElement();
+      if (!skipMediaPrime && !this._userPlayIntent) {
+        await this.unlockMediaElement();
+      }
       this.syncMediaSettings();
       return ctxOk;
     }

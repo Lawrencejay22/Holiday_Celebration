@@ -515,8 +515,10 @@
     }
 
     // Unlock Web Audio on the first user click or TV remote press so midnight sounds can auto-play
-    function unlockAudioOnce() {
-      audio.unlockAudio();
+    function unlockAudioOnce(e) {
+      const target = e && e.target && typeof e.target.closest === "function" ? e.target : null;
+      const isMusicControl = Boolean(target && target.closest("#music-player, #top-mute-btn, #hero-play-music-btn"));
+      audio.unlockAudio(isMusicControl);
       document.removeEventListener("pointerdown", unlockAudioOnce);
       document.removeEventListener("keydown", unlockAudioOnce);
     }
@@ -540,7 +542,7 @@
     });
 
     function showHappyNewYear2027(year, durationMs = 30000) {
-      audio.unlockAudio();
+      audio.unlockAudio(true);
       setCountdownMinimized(false);
       nyOverlayYear.textContent = String(year);
       celebrationYear.textContent = String(year);
